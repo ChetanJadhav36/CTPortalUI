@@ -1,0 +1,871 @@
+<div class="container-fluid">
+  <div class="card">
+
+    <div class="card-header d-flex justify-content-between align-items-center bg-primary text-white">
+      <h4 class="mb-0">Billing & Payment</h4>
+
+      <button type="button" class="btn btn-light"
+        (click)="backToMeasurement()">
+        <i class="bi bi-arrow-left"></i>
+        Back to Measurement
+      </button>
+    </div>
+
+    <div class="card-body">
+
+      <div *ngIf="isLoading" class="text-center p-4">
+        Loading billing details...
+      </div>
+
+      <ng-container *ngIf="!isLoading && measurement">
+
+        <!-- CUSTOMER DETAILS -->      
+         
+        <!-- CUSTOMER & ORDER INFORMATION -->
+          <div class="row g-3">
+
+            <!-- Customer Name -->
+            <div class="col-lg col-md-4 col-sm-6">
+                <label><i class="bi bi-person me-1"></i> Customer Name</label>
+                <div class="fw-bold">{{ measurement?.customerName || '-' }}</div>
+            </div>
+
+            <!-- Mobile Number -->
+            <div class="col-lg col-md-4 col-sm-6">
+                <label><i class="bi bi-telephone me-1"></i> Mobile Number</label>
+                <div class="fw-bold">{{ measurement?.mobileNo || '-' }}</div>
+            </div>
+
+            <!-- Bill Number -->
+            <div class="col-lg col-md-4 col-sm-6">
+                <label><i class="bi bi-receipt me-1"></i> Bill Number</label>
+                <div class="fw-bold text-primary">{{ measurement?.orderNo || '-' }}</div>
+            </div>
+
+            <!-- Order Date -->
+            <div class="col-lg col-md-6 col-sm-6">
+                <label><i class="bi bi-calendar-check me-1"></i> Order Date</label>
+                <div class="fw-bold">{{ measurement?.orderDate? (measurement.orderDate | date:'dd MMM yyyy'): '-' }}</div>
+            </div>
+
+            <!-- Delivery Date -->
+            <div class="col-lg col-md-6 col-sm-6">
+                <label><i class="bi bi-truck me-1"></i> Delivery Date</label>
+                <div class="fw-bold text-success">{{ measurement?.deliveryDate? (measurement.deliveryDate | date:'dd MMM yyyy'): '-' }}</div>
+            </div>
+
+            </div>       
+ 
+
+        <!-- BILLING AND PAYMENT -->
+        <form [formGroup]="billingForm">
+
+          <!-- BILLING SUMMARY -->
+          
+		   <!-- BILLING SUMMARY -->
+        <div class="card shadow-sm border-0 mt-3">
+            <div class="card-header bg-success text-white fw-bold">
+                <i class="bi bi-receipt"></i>
+                Billing Summary
+            </div>
+
+            <div class="card-body">
+                <div class="row g-3">
+                    <!-- Total Quantity -->
+                    <div class="col-lg-2 col-md-4">
+                        <label class="form-label fw-bold">
+                            Total Qty
+                        </label>
+                        <input
+                            type="number"
+                            class="form-control form-control-sm"
+                            formControlName="totalQuantity"
+                            readonly>
+                    </div>
+
+                    <!-- Total Amount -->
+                    <div class="col-lg-2 col-md-4">
+                        <label class="form-label fw-bold">
+                            Total Amount
+                        </label>
+                        <input
+                            type="number"
+                            class="form-control form-control-sm fw-bold"
+                            placeholder="Enter Total Amount"
+                            formControlName="totalAmount">
+                    </div>
+
+                    <!-- Discount -->
+                    <div class="col-lg-2 col-md-4">
+                        <label class="form-label fw-bold">
+                            Discount
+                        </label>
+
+                        <input
+                            type="number"
+                            class="form-control form-control-sm"
+                            placeholder="Enter Discount Amount"
+                            formControlName="discountAmount">
+                    </div>
+
+                    <!-- Net Amount -->
+                    <div class="col-lg-2 col-md-4">
+                        <label class="form-label fw-bold">
+                            Net Amount
+                        </label>
+                        <input
+                            type="number"
+                            class="form-control form-control-sm fw-bold"
+                            formControlName="netAmount"
+                            readonly>
+                    </div>
+
+                    <!-- Total Paid -->
+                    <div class="col-lg-2 col-md-4">
+                        <label class="form-label fw-bold text-success">
+                            Total Paid
+                        </label>
+                        <input
+                            type="number"
+                            class="form-control form-control-sm fw-bold text-success"
+                            formControlName="totalPaidAmount"
+                            readonly>
+                    </div>
+
+                    <!-- Balance -->
+                    <div class="col-lg-2 col-md-4">
+                        <label class="form-label fw-bold text-danger">
+                            Remaining
+                        </label>
+                        <input
+                            type="number"
+                            class="form-control form-control-sm fw-bold text-danger"
+                            formControlName="balanceAmount"
+                            readonly>
+                    </div>
+                </div>
+            </div>
+        </div> 
+
+          <!-- ADVANCE PAYMENT -->          
+        <div class="card border-success mt-3">
+
+            <div class="card-header bg-success text-white fw-bold">
+                <i class="bi bi-cash-coin"></i>
+                Advance Payment
+                <span class="float-end">
+                Remaining:
+                ₹ {{ getNetAmount() | number:'1.2-2' }}
+                </span>
+            </div>
+
+            <div class="card-body">
+                <div formGroupName="payment1" [class.disabled-section]="hasAdvancePayment">
+                <div class="row g-3">
+                    <!-- ================= LEFT ================= -->
+                    <div class="col-lg-8">
+                        <div class="row g-3">
+                            <!-- Amount -->
+                            <div class="col-md-4">
+                            <label class="form-label fw-bold">
+                                Amount
+                            </label>
+                            <input
+                                type="number"
+                                min="0"
+                                class="form-control form-control-sm"
+                                formControlName="amount"
+                                placeholder="Enter Advance Amount"
+                                (input)="onPayment1AmountChange()"
+                                [ngClass]="{
+                                'is-invalid': isPayment1AmountExceeded()
+                                }">
+
+                            <div
+                                class="text-danger small mt-1"
+                                *ngIf="isPayment1AmountExceeded()">
+
+                                Payment 1 cannot exceed
+                                ₹ {{ getNetAmount() | number:'1.2-2' }}
+
+                            </div>
+
+                            </div>
+
+                            <!-- Payment Mode -->
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold">
+                                    Payment Mode
+                                </label>
+
+                                <select
+                                    class="form-select form-select-sm"
+                                    formControlName="paymentType"
+                                    (change)="onPayment1TypeChange()">
+
+                                    <option [ngValue]="PaymentType.Cash">
+                                    Cash
+                                    </option>
+
+                                    <option [ngValue]="PaymentType.Bank">
+                                    Bank
+                                    </option>
+
+                                </select>
+                            </div>                       
+                        </div>
+
+                        <!-- Payment 1 cash mismatch -->
+                        <div
+                            class="alert alert-danger py-2 mt-3 mb-0"
+                            *ngIf="isCashMismatch(payment1)">
+                            <i class="bi bi-exclamation-triangle"></i>
+                            Cash notes total
+                            ₹ {{ getCashNotesTotal(payment1) | number:'1.2-2' }}
+                            does not match payment amount
+                            ₹ {{ getPayment1Amount() | number:'1.2-2' }}.
+                        </div>
+                    </div>
+
+                    <!-- ================= RIGHT CASH NOTES ================= -->
+                    <div class="col-lg-4">
+                        <div class="card border-success" [class.opacity-50]="!isPayment1Cash()">                      
+                            
+                            <div class="card-body p-2">
+                                <table
+                                    class="table table-bordered table-sm text-center mb-0">
+
+                                    <thead class="table-light">
+
+                                    <tr>
+                                        <th>Rs</th>
+                                        <th>No. of Notes</th>
+                                        <th>Amount</th>
+                                    </tr>
+
+                                    </thead>
+
+
+                                    <tbody>
+
+                                    <!-- 2000 -->
+                                    <tr>
+
+                                        <td>2000</td>
+
+                                        <td>
+
+                                        <input
+                                            type="number"
+                                            min="0"
+                                            class="form-control form-control-sm text-center"
+                                            formControlName="notes2000">
+
+                                        </td>
+
+                                        <td>
+                                        {{
+                                            (payment1.get('notes2000')?.value || 0) * 2000
+                                            | number:'1.0-2'
+                                        }}
+                                        </td>
+
+                                    </tr>                    
+
+                                    <!-- 500 -->
+                                    <tr>
+
+                                        <td>500</td>
+
+                                        <td>
+
+                                        <input
+                                            type="number"
+                                            min="0"
+                                            class="form-control form-control-sm text-center"
+                                            formControlName="notes500">
+
+                                        </td>
+
+                                        <td>
+                                        {{
+                                            (payment1.get('notes500')?.value || 0) * 500
+                                            | number:'1.0-2'
+                                        }}
+                                        </td>
+
+                                    </tr>
+
+
+                                    <!-- 200 -->
+                                    <tr>
+
+                                        <td>200</td>
+
+                                        <td>
+
+                                        <input
+                                            type="number"
+                                            min="0"
+                                            class="form-control form-control-sm text-center"
+                                            formControlName="notes200">
+
+                                        </td>
+
+                                        <td>
+                                        {{
+                                            (payment1.get('notes200')?.value || 0) * 200
+                                            | number:'1.0-2'
+                                        }}
+                                        </td>
+
+                                    </tr>
+
+
+                                    <!-- 100 -->
+                                    <tr>
+
+                                        <td>100</td>
+
+                                        <td>
+
+                                        <input
+                                            type="number"
+                                            min="0"
+                                            class="form-control form-control-sm text-center"
+                                            formControlName="notes100">
+
+                                        </td>
+
+                                        <td>
+                                        {{
+                                            (payment1.get('notes100')?.value || 0) * 100
+                                            | number:'1.0-2'
+                                        }}
+                                        </td>
+
+                                    </tr>
+
+
+                                    <!-- 50 -->
+                                    <tr>
+
+                                        <td>50</td>
+
+                                        <td>
+
+                                        <input
+                                            type="number"
+                                            min="0"
+                                            class="form-control form-control-sm text-center"
+                                            formControlName="notes50">
+
+                                        </td>
+
+                                        <td>
+                                        {{
+                                            (payment1.get('notes50')?.value || 0) * 50
+                                            | number:'1.0-2'
+                                        }}
+                                        </td>
+
+                                    </tr>
+
+
+                                    <!-- 20 -->
+                                    <tr>
+
+                                        <td>20</td>
+
+                                        <td>
+
+                                        <input
+                                            type="number"
+                                            min="0"
+                                            class="form-control form-control-sm text-center"
+                                            formControlName="notes20">
+
+                                        </td>
+
+                                        <td>
+                                        {{
+                                            (payment1.get('notes20')?.value || 0) * 20
+                                            | number:'1.0-2'
+                                        }}
+                                        </td>
+
+                                    </tr>
+
+
+                                    <!-- 10 -->
+                                    <tr>
+
+                                        <td>10</td>
+
+                                        <td>
+
+                                        <input
+                                            type="number"
+                                            min="0"
+                                            class="form-control form-control-sm text-center"
+                                            formControlName="notes10">
+
+                                        </td>
+
+                                        <td>
+                                        {{
+                                            (payment1.get('notes10')?.value || 0) * 10
+                                            | number:'1.0-2'
+                                        }}
+                                        </td>
+
+                                    </tr>
+
+
+                                    <!-- 5 -->
+                                    <tr>
+
+                                        <td>5</td>
+
+                                        <td>
+
+                                        <input
+                                            type="number"
+                                            min="0"
+                                            class="form-control form-control-sm text-center"
+                                            formControlName="notes5">
+
+                                        </td>
+
+                                        <td>
+                                        {{
+                                            (payment1.get('notes5')?.value || 0) * 5
+                                            | number:'1.0-2'
+                                        }}
+                                        </td>
+
+                                    </tr>
+
+
+                                    <!-- Coins -->
+                                    <tr>
+
+                                        <td>Coins</td>
+
+                                        <td>
+
+                                        <input
+                                            type="number"
+                                            min="0"
+                                            class="form-control form-control-sm text-center"
+                                            formControlName="coins">
+
+                                        </td>
+
+                                        <td>
+                                        {{
+                                            payment1.get('coins')?.value || 0
+                                            | number:'1.0-2'
+                                        }}
+                                        </td>
+                                    </tr>
+
+                                    <!-- Total -->
+                                <tr
+                                        class="fw-bold"
+                                        [ngClass]="{
+                                            'table-success': !isCashMismatch(payment1),
+                                            'table-danger': isCashMismatch(payment1)
+                                        }">
+                                        <td>Total</td>
+                                        <td>{{ getCashNotesCount(payment1) }}</td>
+                                        <td>₹ {{ getCashNotesTotal(payment1) | number:'1.2-2' }}</td>
+                                        </tr>
+                                    </tbody>
+
+                                </table>
+
+                                <!-- Cash disabled message -->
+                                <div class="card border-success" [class.opacity-50]="!isPayment1Cash()">                                
+                                    <div class="text-center text-muted small mt-2" *ngIf="!isPayment1Cash()">
+                                        Cash notes are disabled for Bank payment.
+                                    </div>
+                                </div>                            
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row mt-3">
+
+        <div class="col-lg-8">
+            <button
+                type="button"
+                class="btn btn-success btn-sm w-100 fw-bold"
+                [disabled]="isSaving || payment1.disabled || payment1.invalid ||
+                            getPayment1Amount() <= 0 ||
+                            isPayment1AmountExceeded() ||
+                            isCashMismatch(payment1)"
+                (click)="onPayment1Submit()">
+                <span *ngIf="isSaving">
+                    <span class="spinner-border spinner-border-sm"></span>
+                    Saving Advance...
+                </span>
+                <span *ngIf="!isSaving">
+                    <i class="bi bi-cash-coin"></i>
+                    Save Advance Payment
+                </span>
+                </button>       
+        </div>
+    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- BALANCE PAYMENT -->
+        <div class="card border-primary mt-3" *ngIf="showPayment2">
+
+            <div class="card-header bg-primary text-white fw-bold">
+                <i class="bi bi-wallet2"></i>
+                    Payment 2 - Remaining Payment
+                <span class="float-end">
+                    Remaining:
+                    ₹ {{ getRemainingAfterPayment1() | number:'1.2-2' }}
+                </span>
+            </div>
+
+            <div class="card-body">
+                <div formGroupName="payment2">
+                <div class="row g-3">
+                    
+                    <!-- ================= LEFT ================= -->
+                    <div class="col-lg-8">
+
+                    <div class="row g-3">
+
+                        <!-- Amount -->
+                        <div class="col-md-4">
+
+                        <label class="form-label fw-bold">
+                            Amount
+                        </label>
+
+                    <input
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        class="form-control form-control-sm"
+                        formControlName="amount"
+                        placeholder="Enter Remaining Payment"
+                        (input)="onPayment2AmountChange()"
+                        [ngClass]="{
+                        'is-invalid': isPayment2AmountExceeded()
+                        }">
+
+                        <div
+                            class="text-danger small mt-1"
+                            *ngIf="isPayment2AmountExceeded()">
+
+                            Payment 2 cannot exceed remaining amount
+                            ₹ {{ getRemainingAfterPayment1() | number:'1.2-2' }}
+
+                        </div>
+
+                        </div>
+
+
+                        <!-- Payment Mode -->
+                        <div class="col-md-4">
+
+                        <label class="form-label fw-bold">
+                            Payment Mode
+                        </label>
+
+                        <select
+                            class="form-select form-select-sm"
+                            formControlName="paymentType"
+                            (change)="onPayment2TypeChange()">
+                            <option [ngValue]="PaymentType.Cash"> Cash </option>
+                            <option [ngValue]="PaymentType.Bank"> Bank </option>
+                        </select>
+                        </div>                   
+                    </div>
+
+                    <!-- Payment 2 cash mismatch -->
+                    <div class="alert alert-danger py-2 mt-3 mb-0" *ngIf="isCashMismatch(payment2)">
+                        <i class="bi bi-exclamation-triangle"></i>
+                        Cash notes total
+                        ₹ {{ getCashNotesTotal(payment2) | number:'1.2-2' }}
+                        does not match payment amount
+                        ₹ {{ getPayment2Amount() | number:'1.2-2' }}.
+                    </div>
+                    </div>
+
+                    <!-- ================= RIGHT CASH NOTES ================= -->
+                    <div class="col-lg-4">
+                        <div class="card border-primary"[class.opacity-50]="!isPayment2Cash()">                        
+                            <div class="card-body p-2">
+                                <table
+                                    class="table table-bordered table-sm text-center mb-0">
+                                    <thead class="table-light">
+                                    <tr>
+                                        <th>Rs</th>
+                                        <th>No. of Notes</th>
+                                        <th>Amount</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+
+                                    <!-- 2000 -->
+                                    <tr>
+                                        <td>2000</td>
+                                        <td>
+                                        <input
+                                            type="number"
+                                            min="0"
+                                            class="form-control form-control-sm text-center"
+                                            formControlName="notes2000">
+                                        </td>
+                                        <td> {{(payment2.get('notes2000')?.value || 0) * 2000 | number:'1.0-2'}} </td>
+                                    </tr>                 
+                                    
+                                    <!-- 500 -->
+                                    <tr>
+                                        <td>500</td>
+                                        <td>
+                                        <input
+                                            type="number"
+                                            min="0"
+                                            class="form-control form-control-sm text-center"
+                                            formControlName="notes500">
+                                        </td>
+                                        <td> {{ (payment2.get('notes500')?.value || 0) * 500 | number:'1.0-2' }} </td>
+                                    </tr>
+
+                                    <!-- 200 -->
+                                    <tr>
+                                        <td>200</td>
+                                        <td>
+                                        <input
+                                            type="number"
+                                            min="0"
+                                            class="form-control form-control-sm text-center"
+                                            formControlName="notes200">
+                                        </td>
+                                        <td> {{ (payment2.get('notes200')?.value || 0) * 200 | number:'1.0-2' }} </td>
+
+                                    </tr>
+
+                                    <!-- 100 -->
+                                    <tr>
+                                        <td>100</td>
+                                        <td>
+                                        <input
+                                            type="number"
+                                            min="0"
+                                            class="form-control form-control-sm text-center"
+                                            formControlName="notes100">
+                                        </td>
+                                        <td> {{(payment2.get('notes100')?.value || 0) * 100 | number:'1.0-2'}}</td>
+                                    </tr>
+
+                                    <!-- 50 -->
+                                    <tr>
+                                        <td>50</td>
+                                        <td>
+                                        <input
+                                            type="number"
+                                            min="0"
+                                            class="form-control form-control-sm text-center"
+                                            formControlName="notes50">
+                                        </td>
+                                        <td> {{(payment2.get('notes50')?.value || 0) * 50 | number:'1.0-2'}}</td>
+                                    </tr>
+
+                                    <!-- 20 -->
+                                    <tr>
+                                        <td>20</td>
+                                        <td>
+                                        <input
+                                            type="number"
+                                            min="0"
+                                            class="form-control form-control-sm text-center"
+                                            formControlName="notes20">
+                                        </td>
+                                        <td> {{(payment2.get('notes20')?.value || 0) * 20 | number:'1.0-2'}}</td>
+                                    </tr>
+
+                                    <!-- 10 -->
+                                    <tr>
+                                        <td>10</td>
+                                        <td>
+                                        <input
+                                            type="number"
+                                            min="0"
+                                            class="form-control form-control-sm text-center"
+                                            formControlName="notes10">
+                                        </td>
+                                        <td> {{(payment2.get('notes10')?.value || 0) * 10 | number:'1.0-2'}} </td>
+                                    </tr>
+
+                                    <!-- 5 -->
+                                    <tr>
+                                        <td>5</td>
+                                        <td>
+                                        <input
+                                            type="number"
+                                            min="0"
+                                            class="form-control form-control-sm text-center"
+                                            formControlName="notes5">
+                                        </td>
+                                        <td> {{(payment2.get('notes5')?.value || 0) * 5 | number:'1.0-2'}} </td>
+                                    </tr>
+
+                                    <!-- Coins -->
+                                    <tr>
+                                        <td>Coins</td>
+                                        <td>
+                                        <input
+                                            type="number"
+                                            min="0"
+                                            class="form-control form-control-sm text-center"
+                                            formControlName="coins">
+                                        </td>
+                                        <td> {{ payment2.get('coins')?.value || 0 | number:'1.0-2' }} </td>
+                                    </tr>
+
+                                    <!-- Total -->
+                                    <tr
+                                        class="fw-bold" [ngClass]="{
+                                        'table-success': !isPayment2CashMismatch(),
+                                        'table-danger': isPayment2CashMismatch()
+                                        }">
+                                        <td>Total</td>
+                                        <td>{{ getCashNotesCount(payment2) }}</td>
+                                        <td> ₹ {{ getCashNotesTotal(payment2) | number:'1.2-2' }} </td>
+                                    </tr>
+                                    </tbody>
+
+                                </table>
+
+                                <div class="text-center text-muted small mt-2"
+                                    *ngIf="!isPayment2Cash()">
+                                    Cash notes are disabled for Bank payment.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- PAYMENT SUMMARY -->          
+        <div class="card mt-3">
+            <div class="card-header bg-dark text-white fw-bold">
+                <i class="bi bi-calculator"></i>
+                Payment Summary
+            </div>
+
+            <div class="card-body">
+                <div class="row g-3">
+                    <!-- Net -->
+                    <div class="col-md-4">
+                        <div class="border rounded p-2">
+                            <div class="text-muted">
+                                Net Amount
+                            </div>
+                            <div class="fs-5 fw-bold">
+                                ₹ {{ getNetAmount() }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Paid -->
+                    <div class="col-md-4">
+                        <div class="border border-success rounded p-2">
+                            <div class="text-muted">
+                                Total Paid
+                            </div>
+
+                            <div class="fs-5 fw-bold text-success">
+                                ₹ {{ getTotalPaymentAmount() }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Remaining -->
+                    <div class="col-md-4">
+                        <div class="border rounded p-2"
+                            [ngClass]="{'border-danger':getFinalBalanceAmount() > 0,
+                            'border-success': getFinalBalanceAmount() === 0}">
+                        <div class="text-muted">
+                            Remaining
+                        </div>
+
+                        <div class="fs-5 fw-bold"
+                                [ngClass]="{'text-danger':getFinalBalanceAmount() > 0,
+                                'text-success':getFinalBalanceAmount() === 0}">
+                            ₹ {{ getFinalBalanceAmount() }}
+                        </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payment exceeded -->
+                <div
+                    *ngIf="isPaymentTotalExceeded()"
+                    class="alert alert-danger mt-3 mb-0">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    Total Payment cannot exceed Net Amount.
+                </div>
+
+                <!-- Payment 1 mismatch -->
+                <div
+                    class="alert alert-danger py-2 mt-3 mb-0"
+                    *ngIf="isCashMismatch(payment1)">
+                    <i class="bi bi-exclamation-triangle"></i> Cash notes total
+                    ₹ {{ getCashNotesTotal(payment1) | number:'1.2-2' }} does not match payment amount
+                    ₹ {{ getPayment1Amount() | number:'1.2-2' }}
+                </div>            
+
+                <!-- Payment 2 mismatch -->
+                <div class="alert alert-danger py-2 mt-3 mb-0" *ngIf="isCashMismatch(payment2)">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    Cash notes total ₹ {{ getCashNotesTotal(payment2) | number:'1.2-2' }}
+                    does not match payment amount ₹ {{ getPayment2Amount() | number:'1.2-2' }}.
+                    </div>            
+                </div>
+        </div>      
+
+        <!-- PAYMENT 2 - SAVE BALANCE PAYMENT -->
+        <div class="row mt-3" *ngIf="showPayment2">
+            <div class="col-lg-8">
+            <button
+                type="button"
+                class="btn btn-primary btn-sm w-100"
+                [disabled]="
+                isSaving ||
+                !measurementId ||
+                !measurement ||
+                !hasAdvancePayment ||
+                hasBalancePayment ||
+                payment2.disabled ||
+                payment2.invalid ||
+                getPayment2Amount() <= 0 ||
+                isPayment2AmountExceeded() ||
+                isCashMismatch(payment2) ||
+                isPaymentTotalExceeded()"
+                (click)="onPayment2Submit()">
+                <i class="bi bi-wallet2"></i>
+                Save Payment 2 - Balance
+                </button>           
+            </div>
+        </div>
+
+        </form>
+      </ng-container>
+    </div>
+  </div>
+</div>

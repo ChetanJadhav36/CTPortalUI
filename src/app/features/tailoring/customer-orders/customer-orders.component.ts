@@ -28,17 +28,17 @@ export class CustomerOrdersComponent {
   }
 
   ngOnInit(): void {
-    this.tailoringService.getMeasurementsByCompanyId(this.companyId)
-      .subscribe((res: any[]) => {
-        this.customerOrders = res;
+    this.tailoringService.searchCustomerOrders({ companyId: this.companyId })
+      .subscribe((res: any) => {
+        this.customerOrders = res.data;
       });
   }
 
   onAddNewOrder() {
-    this.router.navigate(['tailoring/measurements/add']);
+    this.router.navigate(['tailoring/measurement/add']);
   }
 
   onEdit(id: number) {
-    this.router.navigate([`tailoring/measurements/edit/${id}`]);
+    this.router.navigate([`tailoring/measurement/edit/${id}`]);
   }
 }

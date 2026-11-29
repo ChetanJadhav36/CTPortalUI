@@ -9,17 +9,24 @@ export const TAILORING_ROUTES: Routes = [
     }
   },
     {
-    path: 'measurements/add',
-    loadComponent: () => import('./measurements/measurements.component').then(m => m.MeasurementsComponent),
+    path: 'measurement/add',
+    loadComponent: () => import('./measurement/measurement.component').then(m => m.MeasurementComponent),
     data: {
       title: 'Measurements'
     }
   },
-  {
-    path: 'measurements/:id',
-    loadComponent: () => import('./measurements/measurements.component').then(m => m.MeasurementsComponent),
+  {    
+    path: 'measurement/edit/:id',
+    loadComponent: () => import('./measurement/measurement.component').then(m => m.MeasurementComponent),
     data: {
       title: 'Measurements Edit'
+    }
+  }, 
+  {
+    path: 'billing-payment/:id',
+    loadComponent: () => import('./billing-payment/billing-payment.component').then(m => m.BillingPaymentComponent),
+    data: {
+      title: 'Billing and Payment'
     }
   },    
 ];

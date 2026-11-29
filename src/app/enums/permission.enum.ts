@@ -106,9 +106,12 @@ export enum RelationshipType {
   Son = 7,
   Daughter = 8
 }
-
 export enum PaymentStatus {
     Pending = 1,
     Partial = 2,
     Paid = 3
+}
+export enum PaymentSequence {
+    Advance = 1,
+    Balance = 2,
 }

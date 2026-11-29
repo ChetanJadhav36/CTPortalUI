@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { BillingSummaryComponent } from './billing-summary.component';
+import { MeasurementComponent } from './measurement.component';
 
-describe('BillingSummaryComponent', () => {
-  let component: BillingSummaryComponent;
-  let fixture: ComponentFixture<BillingSummaryComponent>;
+describe('MeasurementComponent', () => {
+  let component: MeasurementComponent;
+  let fixture: ComponentFixture<MeasurementComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [BillingSummaryComponent]
+      imports: [MeasurementComponent]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(BillingSummaryComponent);
+    fixture = TestBed.createComponent(MeasurementComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
