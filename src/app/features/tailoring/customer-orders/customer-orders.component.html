@@ -1,3 +1,4 @@
+
 <div class="container-fluid min-vh-100 d-flex p-0">
 
   <div class="row g-0 w-100">
@@ -5,80 +6,182 @@
 
       <div class="card h-100 w-100 rounded-0">
 
-        <div class="card-header bg-primary text-white d-flex justify-content-between">
-          <strong class="h5">Customer Orders</strong>
+        <!-- HEADER -->
+        <div class="card-header bg-primary text-white">
 
-          <button class="btn btn-light" (click)="onAddNewOrder()">
-            <svg cIcon class="me-2" name="cilUserFollow"></svg>
-            Add New
-          </button>
+          <!-- Title and Add Button -->
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <strong class="h5 mb-0">Customer Orders</strong>
+
+            <button
+              class="btn btn-light btn-sm"
+              (click)="onAddNewOrder()">
+              <svg cIcon class="me-2" name="cilUserFollow"></svg>
+              Add New
+            </button>
+          </div>
+
+          <!-- SEARCH FILTERS -->
+          <div class="row g-2 align-items-end">
+
+            <!-- Customer Name -->
+            <div class="col-12 col-sm-6 col-lg-3 col-xl">
+              <label class="form-label">Customer Name</label>
+              <input
+                type="text"
+                class="form-control search-control"
+                placeholder="Customer name"
+                [(ngModel)]="searchFilters.customerName">
+            </div>
+
+            <!-- Mobile Number -->
+            <div class="col-12 col-sm-6 col-lg-3 col-xl">
+              <label class="form-label">Mobile Number</label>
+              <input
+                type="text"
+                class="form-control search-control"
+                placeholder="Mobile number"
+                [(ngModel)]="searchFilters.mobileNo">
+            </div>
+
+            <!-- Order Number -->
+            <div class="col-12 col-sm-6 col-lg-3 col-xl">
+              <label class="form-label">Order Number</label>
+              <input
+                type="text"
+                class="form-control search-control"
+                placeholder="Order number"
+                [(ngModel)]="searchFilters.orderNo">
+            </div>
+
+            <!-- Delivery Date -->
+            <div class="col-12 col-sm-6 col-lg-3 col-xl">
+              <label class="form-label">Delivery Date</label>
+              <input
+                type="date"
+                class="form-control search-control"
+                [(ngModel)]="searchFilters.deliveryDate">
+            </div>
+
+            <!-- From Date -->
+            <div class="col-12 col-sm-6 col-lg-3 col-xl">
+              <label class="form-label">From Date</label>
+              <input
+                type="date"
+                class="form-control search-control"
+                [(ngModel)]="searchFilters.fromDate">
+            </div>
+
+            <!-- To Date -->
+            <div class="col-12 col-sm-6 col-lg-3 col-xl">
+              <label class="form-label">To Date</label>
+              <input
+                type="date"
+                class="form-control search-control"
+                [(ngModel)]="searchFilters.toDate">
+            </div>
+
+            <!-- Payment Status -->
+            <div class="col-12 col-sm-6 col-lg-3 col-xl">
+              <label class="form-label">Payment Status</label>
+              <select
+                class="form-select search-control"
+                [(ngModel)]="searchFilters.paymentPaidStatus">
+
+                <option [ngValue]="null">All Payments</option>
+                <option [ngValue]="1">Partial / Not Paid</option>
+                <option [ngValue]="2">Full Paid</option>
+
+              </select>
+            </div>
+
+            <!-- Search and Reset Buttons -->
+            <div class="col-12 d-flex justify-content-end gap-2 mt-3">
+
+              <button
+                type="button"
+                class="btn btn-light btn-sm px-4"
+                (click)="resetSearch()">
+                <svg cIcon name="cilReload" class="me-1"></svg>
+                Reset
+              </button>
+
+              <button
+                type="button"
+                class="btn btn-warning btn-sm px-4"
+                [disabled]="loading"
+                (click)="searchCustomerOrders()">
+
+                <svg cIcon name="cilSearch" class="me-1"></svg>
+                {{ loading ? 'Searching...' : 'Search' }}
+
+              </button>
+
+            </div>
+
+          </div>
+
         </div>
 
+        <!-- TABLE BODY -->
         <div class="card-body">
 
-          <p-table
-            [value]="customerOrders"
-            [paginator]="true"
-            [rows]="20"
-            [rowsPerPageOptions]="[20,50,100]"
-            showGridlines="true"
-            [sortMode]="'multiple'"
-            paginatorStyleClass="custom-paginator">
+          <div class="table-responsive">
 
-            <!-- Header -->
-            <ng-template pTemplate="header">
-              <tr>
-                <th pSortableColumn="orderDate"> Order Date <p-sortIcon field="orderDate"></p-sortIcon></th>
-                <th pSortableColumn="orderNo"> Order No <p-sortIcon field="orderNo"></p-sortIcon></th>
-                <th pSortableColumn="customerName"> Customer <p-sortIcon field="customerName"></p-sortIcon></th>
-                <th pSortableColumn="mobileNo"> Mobile No <p-sortIcon field="mobileNo"></p-sortIcon></th>
-                <th pSortableColumn="deliveryDate"> Delivery Date<p-sortIcon field="deliveryDate"></p-sortIcon></th>               
-                <th pSortableColumn="upperGarmentType"> Upper Garment<p-sortIcon field="upperGarmentType"></p-sortIcon></th>
-                <th pSortableColumn="lowerGarmentType"> Lower Garment<p-sortIcon field="lowerGarmentType"></p-sortIcon></th>
-                <th pSortableColumn="totalQuantity"> Qty<p-sortIcon field="totalQuantity"></p-sortIcon></th>
-                <th pSortableColumn="totalAmount"> Total Amount <p-sortIcon field="totalAmount"></p-sortIcon></th>
-                <th pSortableColumn="advanceAmount"> Advance <p-sortIcon field="advanceAmount"></p-sortIcon></th>
-                <th pSortableColumn="balanceAmount"> Balance <p-sortIcon field="balanceAmount"></p-sortIcon></th>                
-                <th pSortableColumn="isActive"> Status <p-sortIcon field="isActive"></p-sortIcon></th>
-                <th>Action</th>
-              </tr>
-            </ng-template>
+            <p-table
+              [value]="customerOrders"
+              [paginator]="true"
+              [rows]="20"
+              [rowsPerPageOptions]="[20,50,100]"
+              showGridlines="true"
+              [sortMode]="'multiple'"
+              [loading]="loading"
+              paginatorStyleClass="custom-paginator">
 
-            <!-- Body -->
-            <ng-template pTemplate="body" let-order>
-              <tr>
-                <td>{{ order.orderDate | date:'dd/MM/yyyy' }}</td>
-                <td>{{ order.orderNo }}</td>
-                <td>{{ order.customerName }}</td>
-                <td>{{ order.mobileNo }}</td>
-                <td>{{ order.deliveryDate | date:'dd/MM/yyyy' }}</td>               
-                <td>{{ order.upperGarmentType }}</td>
-                <td>{{ order.lowerGarmentType }}</td>
-                <td>{{ order.totalQuantity }}</td>
-                <td class="fw-bold text-success">
-                  ₹{{ order.totalAmount }}
-                </td>
-                <td>₹{{ order.advanceAmount }}</td>
-                <td class="text-danger">₹{{ order.balanceAmount }}</td>                
-                <td>
-                  <span
-                    class="badge"
-                    [ngClass]="order.isActive ? 'bg-success' : 'bg-danger'">
-                    {{ order.isActive ? 'Active' : 'Inactive' }}
-                  </span>
-                </td>
-                <td>
-                  <button
-                    type="button"
-                    class="btn btn-link p-0 edit-btn"
-                    (click)="onEdit(order.id)">
-                    <svg cIcon name="cilPencil"></svg>
-                  </button>
-                </td>
-              </tr>
-            </ng-template>
+              <ng-template pTemplate="header">
+                <tr>
+                  <th pSortableColumn="orderDate"> Order Date <p-sortIcon field="orderDate"></p-sortIcon></th>
+                  <th pSortableColumn="orderNo"> Order No <p-sortIcon field="orderNo"></p-sortIcon></th>
+                  <th pSortableColumn="customerName"> Customer <p-sortIcon field="customerName"></p-sortIcon></th>
+                  <th pSortableColumn="mobileNo"> Mobile No <p-sortIcon field="mobileNo"></p-sortIcon></th>
+                  <th pSortableColumn="deliveryDate"> Delivery Date <p-sortIcon field="deliveryDate"></p-sortIcon></th>
+                  <th pSortableColumn="upperGarmentType"> Upper Garment <p-sortIcon field="upperGarmentType"></p-sortIcon></th>
+                  <th pSortableColumn="lowerGarmentType"> Lower Garment <p-sortIcon field="lowerGarmentType"></p-sortIcon></th>
+                  <th pSortableColumn="totalQuantity"> Qty <p-sortIcon field="totalQuantity"></p-sortIcon></th>
+                  <th pSortableColumn="totalAmount"> Total Amount <p-sortIcon field="totalAmount"></p-sortIcon></th>
+                  <th pSortableColumn="advanceAmount"> Advance <p-sortIcon field="advanceAmount"></p-sortIcon></th>
+                  <th pSortableColumn="balanceAmount"> Balance <p-sortIcon field="balanceAmount"></p-sortIcon></th>
+                  <th>Action</th>
+                </tr>
+              </ng-template>
 
-          </p-table>
+              <ng-template pTemplate="body" let-order>
+                <tr>
+                  <td>{{ order.orderDate | date:'dd/MM/yyyy' }}</td>
+                  <td>{{ order.orderNo }}</td>
+                  <td>{{ order.customerName }}</td>
+                  <td>{{ order.mobileNo }}</td>
+                  <td>{{ order.deliveryDate | date:'dd/MM/yyyy' }}</td>
+                  <td>{{ order.upperGarmentType }}</td>
+                  <td>{{ order.lowerGarmentType }}</td>
+                  <td>{{ order.totalQuantity }}</td>
+                  <td class="fw-bold text-success"> ₹{{ order.totalAmount }} </td>
+                  <td>₹{{ order.advanceAmount }}</td>
+                  <td class="text-danger"> ₹{{ order.balanceAmount }} </td>
+                  <td>
+                    <button
+                      type="button"
+                      class="btn btn-link p-0 edit-btn"
+                      (click)="onEdit(order.id)">
+                      <svg cIcon name="cilPencil"></svg>
+                    </button>
+                  </td>
+                </tr>
+              </ng-template>
+
+            </p-table>
+
+          </div>
 
         </div>
 

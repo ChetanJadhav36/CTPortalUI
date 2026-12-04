@@ -8,6 +8,7 @@ import { PaymentSequence, PaymentStatus, PaymentType } from '../../../enums/perm
 import { finalize } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { DateUtcPipe } from '../../../shared/pipes/date-utc.pipe';
+import { MasterService } from '../../../services/master.service';
 
 @Component({
   selector: 'app-billing-payment',
@@ -35,6 +36,10 @@ export class BillingPaymentComponent {
 
   // Prevent duplicate submissions
   private paymentSubmissionInProgress = false;
+  accounts: any[] = [];
+  bankAccounts: any[] = [];
+  sourceAccounts: any[] = [];
+  cashInHandAccount: any;
 
   private readonly cashDenominations = [
   { field: 'notes2000', value: 2000 },
@@ -53,6 +58,7 @@ export class BillingPaymentComponent {
     private route: ActivatedRoute,
     private router: Router,
     private dateUtcPipe: DateUtcPipe,
+    private masterService: MasterService,
     private tailoringService: TailoringService,
     private authService: AuthService,
     private toastService: ToastService
@@ -65,7 +71,6 @@ export class BillingPaymentComponent {
   ngOnInit(): void {
 
     this.billingForm = this.fb.group({
-
       totalQuantity: [{ value: 0, disabled: true }],
       totalAmount: [null, Validators.min(0)],
       discountAmount: [null, Validators.min(0)],
@@ -81,6 +86,7 @@ export class BillingPaymentComponent {
       isActive: [true],
       createdBy: [{ value: null, disabled: true }]
     });
+
     this.initializeBillingSubscriptions();
     const id = Number(this.route.snapshot.paramMap.get('id'));
 
@@ -95,6 +101,7 @@ export class BillingPaymentComponent {
       this.router.navigate(['/measurement']);
       return;
     }
+    this.getAccountsByCompanyId();
 
   this.measurementId = id;
   this.getMeasurementById();      }
@@ -111,8 +118,55 @@ export class BillingPaymentComponent {
       this.calculateSummary();
       this.updatePaymentStatus();
     });
+  this.onPaymentTypeChange(this.payment1);
+  this.onPaymentTypeChange(this.payment2);
   }
-  
+
+  getAccountsByCompanyId(): void {
+
+  this.masterService
+    .getAccountsByCompanyId(this.companyId)
+    .subscribe({
+
+      next: (res: any[]) => {
+
+        this.accounts = res || [];
+
+        // Cash In Hand Account
+        this.cashInHandAccount = this.accounts.find(
+          acc => acc.accountCode === 'CIH'
+        );
+
+        // Bank Accounts (BNK Group)
+        this.bankAccounts = this.accounts
+          .filter(acc => acc.accountGroupCode === 'BNK')
+          .sort(
+            (a, b) =>
+              Number(b.isDefault) - Number(a.isDefault)
+          );
+
+        // Source Accounts
+        this.sourceAccounts = this.accounts.filter(
+          acc => acc.accountGroupCode === 'SRC'
+        );
+
+        // Apply payment modes after accounts are loaded
+        this.onPaymentTypeChange(this.payment1);
+        this.onPaymentTypeChange(this.payment2);
+
+      },
+
+      error: (error: any) => {
+
+        this.toastService.error(
+          error?.error?.message || 'Unable to load accounts.'
+        );
+
+      }
+
+    });
+}
+
   get payment1(): FormGroup {
     return this.billingForm.get('payment1') as FormGroup;
   }
@@ -121,25 +175,31 @@ export class BillingPaymentComponent {
     return this.billingForm.get('payment2') as FormGroup;
   }
   private createPaymentGroup(): FormGroup {
-  return this.fb.group({
-    id: [0],
 
-    amount: [null, [Validators.required, Validators.min(0)]],
+    return this.fb.group({
 
-    paymentType: [PaymentType.Cash],
+        id: [0],
 
-    notes2000: new FormControl<number | null>(null),
-    notes1000: new FormControl<number | null>(null),
-    notes500: new FormControl<number | null>(null),
-    notes200: new FormControl<number | null>(null),
-    notes100: new FormControl<number | null>(null),
-    notes50: new FormControl<number | null>(null),
-    notes20: new FormControl<number | null>(null),
-    notes10: new FormControl<number | null>(null),
-    notes5: new FormControl<number | null>(null),
+        amount: [null, [Validators.required, Validators.min(0)]],
 
-    coins: new FormControl<number | null>(null)
-  });
+        paymentType: [PaymentType.Cash],
+
+        sourceAccountId: ['', Validators.required],
+        chequeNumber: [''],
+
+        notes2000: new FormControl<number | null>(null),
+        notes1000: new FormControl<number | null>(null),
+        notes500: new FormControl<number | null>(null),
+        notes200: new FormControl<number | null>(null),
+        notes100: new FormControl<number | null>(null),
+        notes50: new FormControl<number | null>(null),
+        notes20: new FormControl<number | null>(null),
+        notes10: new FormControl<number | null>(null),
+        notes5: new FormControl<number | null>(null),
+
+        coins: new FormControl<number | null>(null)
+
+    });
 }
     
  // BASIC AMOUNTS
@@ -272,22 +332,24 @@ export class BillingPaymentComponent {
   private mapPaymentToForm(payment: any): any {
 
   if (!payment) {
-    return {
-      id: 0,
-      amount: null,
-      paymentType: PaymentType.Cash,
-      notes2000: null,
-      notes1000: null,
-      notes500: null,
-      notes200: null,
-      notes100: null,
-      notes50: null,
-      notes20: null,
-      notes10: null,
-      notes5: null,
-      coins: null
-    };
-  }
+  return {
+    id: 0,
+    amount: null,
+    paymentType: PaymentType.Cash,
+    chequeNumber: '',
+    sourceAccountId: '',
+    notes2000: null,
+    notes1000: null,
+    notes500: null,
+    notes200: null,
+    notes100: null,
+    notes50: null,
+    notes20: null,
+    notes10: null,
+    notes5: null,
+    coins: null
+  };
+}
 
   let paymentType = PaymentType.Cash;
 
@@ -300,7 +362,8 @@ export class BillingPaymentComponent {
 
     amount: this.emptyIfZero(payment.amount),
 
-    paymentType: paymentType,
+    sourceAccountId: payment.sourceAccountId ?? '',
+    chequeNumber: payment.chequeNumber ?? '',
 
     notes2000: this.emptyIfZero(payment.notes2000),
     notes1000: this.emptyIfZero(payment.notes1000),
@@ -316,25 +379,23 @@ export class BillingPaymentComponent {
 }
 private applyPaymentWorkflow(): void {
 
-  // If Advance payment is already paid, disable entire Payment 1 section
-  if (this.hasAdvancePayment) {
-    this.payment1.disable({ emitEvent: false });
-  } else {
-    this.payment1.enable({ emitEvent: false });
-  }
+    if (this.hasAdvancePayment) {
+        this.payment1.disable({ emitEvent: false });
+    } else {
+        this.payment1.enable({ emitEvent: false });
+    }
 
-  // Payment 2 is enabled only after Advance payment
-  if (this.hasAdvancePayment && !this.hasBalancePayment) {
-    this.payment2.enable({ emitEvent: false });
-  } else {
-    this.payment2.disable({ emitEvent: false });
-  }
+    if (this.hasAdvancePayment && !this.hasBalancePayment) {
+        this.payment2.enable({ emitEvent: false });
+    } else {
+        this.payment2.disable({ emitEvent: false });
+    }
 
-  this.showPayment2 = this.hasAdvancePayment;
+    this.showPayment2 = this.hasAdvancePayment;
 
-  // Apply cash/bank control states
-  this.onPaymentTypeChange(this.payment1);
-  this.onPaymentTypeChange(this.payment2);
+    this.onPaymentTypeChange(this.payment1);
+    this.onPaymentTypeChange(this.payment2);
+
 }
   
 private canAddAdvancePayment(): boolean {
@@ -529,10 +590,16 @@ isPayment2CashMismatch(): boolean {
 
 onPaymentTypeChange(payment: FormGroup): void {
 
-  const paymentType = Number(payment.get('paymentType')?.value);
+  const paymentType = Number(
+    payment.get('paymentType')?.value
+  );
 
   const isCash = paymentType === PaymentType.Cash;
 
+  const sourceAccountControl = payment.get('sourceAccountId');
+  const chequeControl = payment.get('chequeNumber');
+
+  // Cash denomination controls
   this.cashNoteControls.forEach(controlName => {
 
     const control = payment.get(controlName);
@@ -544,14 +611,64 @@ onPaymentTypeChange(payment: FormGroup): void {
     }
 
   });
+
+  if (isCash) {
+
+    // Cash -> Cash In Hand
+    sourceAccountControl?.setValue(
+      this.cashInHandAccount?.id || '',
+      { emitEvent: false }
+    );
+
+    sourceAccountControl?.clearValidators();
+
+    // Cheque number not required for Cash
+    chequeControl?.clearValidators();
+
+  } else if (paymentType === PaymentType.Bank) {
+
+    // Bank -> Bank Account
+    sourceAccountControl?.setValidators([
+      Validators.required
+    ]);
+
+    const selectedBank = this.bankAccounts.find(
+      acc =>
+        Number(acc.id) ===
+        Number(sourceAccountControl?.value)
+    ) || this.bankAccounts.find(
+      acc => acc.isDefault === true
+    ) || this.bankAccounts[0];
+
+    sourceAccountControl?.setValue(
+      selectedBank?.id || '',
+      { emitEvent: false }
+    );
+
+    // Cheque number required for Bank
+    chequeControl?.setValidators([
+      Validators.required,
+      Validators.maxLength(20)
+    ]);
+
+  }
+
+  sourceAccountControl?.updateValueAndValidity({
+    emitEvent: false
+  });
+
+  chequeControl?.updateValueAndValidity({
+    emitEvent: false
+  });
+
 }
 
 onPayment1TypeChange(): void {
-  this.onPaymentTypeChange(this.payment1);
+    this.onPaymentTypeChange(this.payment1);
 }
 
 onPayment2TypeChange(): void {
-  this.onPaymentTypeChange(this.payment2);
+    this.onPaymentTypeChange(this.payment2);
 }
 
 isPayment1Cash(): boolean {
@@ -560,6 +677,17 @@ isPayment1Cash(): boolean {
 
 isPayment2Cash(): boolean {
   return Number(this.payment2.get('paymentType')?.value) === PaymentType.Cash;
+}
+isPayment1Bank(): boolean {
+    return Number(
+        this.payment1.get('paymentType')?.value
+    ) === PaymentType.Bank;
+}
+
+isPayment2Bank(): boolean {
+    return Number(
+        this.payment2.get('paymentType')?.value
+    ) === PaymentType.Bank;
 }
 
 getPayment1NotesTotal(): number {
@@ -570,30 +698,40 @@ getPayment2NotesTotal(): number {
   return this.getCashNotesTotal(this.payment2);
 }
 
-private createPaymentPayload(payment: FormGroup, paymentSequence: PaymentSequence): any {
+private createPaymentPayload(
+    payment: FormGroup,
+    paymentSequence: PaymentSequence
+): any {
+
     const raw = payment.getRawValue();
-  return {
-    id: raw.id || 0,
-    measurementId: this.measurementId,
-    companyId: this.companyId,
 
-    paymentSequence: paymentSequence,
+    return {
 
-    amount: Number(raw.amount),
-    paymentType: Number(raw.paymentType),   
+        id: raw.id || 0,
+        measurementId: this.measurementId,
+        companyId: this.companyId,
+        paymentSequence: paymentSequence,
+        amount: Number(raw.amount),
+        paymentType: Number(raw.paymentType),
 
-    notes2000: Number(raw.notes2000) || 0,
-    notes1000: Number(raw.notes1000) || 0,
-    notes500: Number(raw.notes500) || 0,
-    notes200: Number(raw.notes200) || 0,
-    notes100: Number(raw.notes100) || 0,
-    notes50: Number(raw.notes50) || 0,
-    notes20: Number(raw.notes20) || 0,
-    notes10: Number(raw.notes10) || 0,
-    notes5: Number(raw.notes5) || 0,
+        // Both Cash and Bank use sourceAccountId
+        sourceAccountId: Number(raw.sourceAccountId),
+        chequeNumber: raw.chequeNumber || null,
 
-    coins: Number(raw.coins) || 0
-  };
+        notes2000: Number(raw.notes2000) || 0,
+        notes1000: Number(raw.notes1000) || 0,
+        notes500: Number(raw.notes500) || 0,
+        notes200: Number(raw.notes200) || 0,
+        notes100: Number(raw.notes100) || 0,
+        notes50: Number(raw.notes50) || 0,
+        notes20: Number(raw.notes20) || 0,
+        notes10: Number(raw.notes10) || 0,
+        notes5: Number(raw.notes5) || 0,
+
+        coins: Number(raw.coins) || 0
+
+    };
+
 }
 
 onPayment1Submit(): void {
@@ -624,6 +762,24 @@ onPayment1Submit(): void {
     this.toastService.error('Cash notes must match Advance amount.');
     return;
   }
+  if (this.isPayment1Bank() && !this.payment1.get('chequeNumber')?.value?.trim()) {
+    this.toastService.error('Please enter Cheque / UPI Number.');
+  return;
+}
+  if (isNaN(Number(this.payment1.get('sourceAccountId')?.value)) &&
+    this.isPayment1Bank()) {
+
+    this.toastService.error('Please select Source Account.');
+    return;
+}
+
+if (
+    this.isPayment1Bank() &&
+    !this.payment1.get('sourceAccountId')?.value
+) {
+    this.toastService.error('Please select Source Account.');
+    return;
+}
 
   this.isSaving = true;
   this.paymentSubmissionInProgress = true;  
@@ -690,6 +846,17 @@ onPayment2Submit(): void {
     );
     return;
   }
+  if (this.isPayment2Bank() && !this.payment2.get('sourceAccountId')?.value) {
+    this.toastService.error('Please select Source Account.');
+    return;
+}
+if (
+  this.isPayment2Bank() &&
+  !this.payment2.get('chequeNumber')?.value?.trim()
+) {
+  this.toastService.error('Please enter Cheque / UPI Number.');
+  return;
+}
 
   this.isSaving = true;
   this.paymentSubmissionInProgress = true;

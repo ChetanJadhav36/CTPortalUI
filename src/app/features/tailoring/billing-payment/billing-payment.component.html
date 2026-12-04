@@ -194,26 +194,76 @@
 
                             <!-- Payment Mode -->
                             <div class="col-md-4">
-                                <label class="form-label fw-bold">
-                                    Payment Mode
-                                </label>
 
-                                <select
-                                    class="form-select form-select-sm"
-                                    formControlName="paymentType"
-                                    (change)="onPayment1TypeChange()">
+                            <label class="form-label fw-bold">
+                                Payment Mode
+                            </label>
 
-                                    <option [ngValue]="PaymentType.Cash">
-                                    Cash
-                                    </option>
+                            <select
+                                class="form-select form-select-sm"
+                                formControlName="paymentType"
+                                (change)="onPayment1TypeChange()">
 
-                                    <option [ngValue]="PaymentType.Bank">
-                                    Bank
-                                    </option>
+                                <option [ngValue]="PaymentType.Cash">Cash</option>
+                                <option [ngValue]="PaymentType.Bank">Bank</option>
 
-                                </select>
-                            </div>                       
-                        </div>
+                            </select>
+
+                            </div>
+
+                            <!-- Bank Account -->
+                            <div class="col-md-4" *ngIf="isPayment1Bank()">
+
+                            <label class="form-label fw-bold">
+                                Bank Account <span class="text-danger">*</span>
+                            </label>
+
+                            <select
+                                class="form-select form-select-sm"
+                                formControlName="sourceAccountId">
+
+                                <option value="">Select Bank Account</option>
+
+                                <option
+                                *ngFor="let account of bankAccounts"
+                                [value]="account.id">
+
+                                {{ account.accountCode }} -
+                                {{ account.accountName }}
+                                {{ account.isDefault ? '(Default)' : '' }}
+
+                                </option>
+
+                            </select>
+
+                            </div>     
+                            
+                            <!-- Cheque Number -->
+                            <div class="col-md-4" *ngIf="isPayment1Bank()">
+
+                            <label class="form-label fw-bold">
+                                Cheque No. <span class="text-danger">*</span>
+                            </label>
+
+                            <input
+                                type="text"
+                                class="form-control form-control-sm"
+                                formControlName="chequeNumber"
+                                placeholder="Enter Cheque / UPI No."
+                                maxlength="20">
+
+                            <div
+                                class="text-danger small"
+                                *ngIf="payment1.get('chequeNumber')?.touched &&
+                                    payment1.get('chequeNumber')?.invalid">
+
+                                Cheque number is required.
+
+                            </div>
+
+                            </div>
+                                            
+                            </div>
 
                         <!-- Payment 1 cash mismatch -->
                         <div
@@ -573,7 +623,6 @@
 
                         </div>
 
-
                         <!-- Payment Mode -->
                         <div class="col-md-4">
 
@@ -585,10 +634,66 @@
                             class="form-select form-select-sm"
                             formControlName="paymentType"
                             (change)="onPayment2TypeChange()">
-                            <option [ngValue]="PaymentType.Cash"> Cash </option>
-                            <option [ngValue]="PaymentType.Bank"> Bank </option>
+
+                            <option [ngValue]="PaymentType.Cash">Cash</option>
+                            <option [ngValue]="PaymentType.Bank">Bank</option>
+
                         </select>
-                        </div>                   
+
+                        </div>
+
+                        <!-- Bank Account -->
+                        <div class="col-md-4" *ngIf="isPayment2Bank()">
+
+                        <label class="form-label fw-bold">
+                            Bank Account <span class="text-danger">*</span>
+                        </label>
+
+                        <select
+                            class="form-select form-select-sm"
+                            formControlName="sourceAccountId">
+
+                            <option value="">Select Bank Account</option>
+
+                            <option
+                            *ngFor="let account of bankAccounts"
+                            [value]="account.id">
+
+                            {{ account.accountCode }} -
+                            {{ account.accountName }}
+                            {{ account.isDefault ? '(Default)' : '' }}
+
+                            </option>
+
+                        </select>
+
+                        </div>   
+                        
+                        <!-- Cheque Number -->
+                        <div class="col-md-4" *ngIf="isPayment2Bank()">
+
+                        <label class="form-label fw-bold">
+                            Cheque No. <span class="text-danger">*</span>
+                        </label>
+
+                        <input
+                            type="text"
+                            class="form-control form-control-sm"
+                            formControlName="chequeNumber"
+                            placeholder="Enter Cheque / UPI No."
+                            maxlength="20">
+
+                        <div
+                            class="text-danger small"
+                            *ngIf="payment2.get('chequeNumber')?.touched &&
+                                payment2.get('chequeNumber')?.invalid">
+
+                            Cheque number is required.
+
+                        </div>
+
+                        </div>                    
+                                                      
                     </div>
 
                     <!-- Payment 2 cash mismatch -->
