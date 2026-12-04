@@ -123,27 +123,18 @@ export class BillingPaymentComponent {
   }
 
   getAccountsByCompanyId(): void {
-
   this.masterService
     .getAccountsByCompanyId(this.companyId)
     .subscribe({
-
       next: (res: any[]) => {
-
         this.accounts = res || [];
-
         // Cash In Hand Account
-        this.cashInHandAccount = this.accounts.find(
-          acc => acc.accountCode === 'CIH'
-        );
+        this.cashInHandAccount = this.accounts.find(acc => acc.accountCode === 'CIH');
 
         // Bank Accounts (BNK Group)
         this.bankAccounts = this.accounts
           .filter(acc => acc.accountGroupCode === 'BNK')
-          .sort(
-            (a, b) =>
-              Number(b.isDefault) - Number(a.isDefault)
-          );
+          .sort((a, b) =>Number(b.isDefault) - Number(a.isDefault));
 
         // Source Accounts
         this.sourceAccounts = this.accounts.filter(
@@ -165,7 +156,7 @@ export class BillingPaymentComponent {
       }
 
     });
-}
+  }
 
   get payment1(): FormGroup {
     return this.billingForm.get('payment1') as FormGroup;
@@ -174,19 +165,14 @@ export class BillingPaymentComponent {
   get payment2(): FormGroup {
     return this.billingForm.get('payment2') as FormGroup;
   }
+
   private createPaymentGroup(): FormGroup {
-
     return this.fb.group({
-
         id: [0],
-
         amount: [null, [Validators.required, Validators.min(0)]],
-
         paymentType: [PaymentType.Cash],
-
         sourceAccountId: ['', Validators.required],
         chequeNumber: [''],
-
         notes2000: new FormControl<number | null>(null),
         notes1000: new FormControl<number | null>(null),
         notes500: new FormControl<number | null>(null),
@@ -196,11 +182,9 @@ export class BillingPaymentComponent {
         notes20: new FormControl<number | null>(null),
         notes10: new FormControl<number | null>(null),
         notes5: new FormControl<number | null>(null),
-
         coins: new FormControl<number | null>(null)
-
     });
-}
+  }
     
  // BASIC AMOUNTS
   getTotalAmount(): number {
@@ -330,7 +314,6 @@ export class BillingPaymentComponent {
   }
   
   private mapPaymentToForm(payment: any): any {
-
   if (!payment) {
   return {
     id: 0,
@@ -376,518 +359,510 @@ export class BillingPaymentComponent {
     notes5: this.emptyIfZero(payment.notes5),
     coins: this.emptyIfZero(payment.coins)
   };
-}
-private applyPaymentWorkflow(): void {
+  }
+
+  private applyPaymentWorkflow(): void {
+
+      if (this.hasAdvancePayment) {
+          this.payment1.disable({ emitEvent: false });
+      } else {
+          this.payment1.enable({ emitEvent: false });
+      }
+
+      if (this.hasAdvancePayment && !this.hasBalancePayment) {
+          this.payment2.enable({ emitEvent: false });
+      } else {
+          this.payment2.disable({ emitEvent: false });
+      }
+
+      this.showPayment2 = this.hasAdvancePayment;
+
+      this.onPaymentTypeChange(this.payment1);
+      this.onPaymentTypeChange(this.payment2);
+
+  }
+  
+  private canAddAdvancePayment(): boolean {
+
+    if (!this.measurementId || this.measurementId <= 0) {
+      this.toastService.error('Valid measurement ID is required.');
+      return false;
+    }
+
+    if (!this.measurement) {
+      this.toastService.error('Measurement not loaded.');
+      return false;
+    }
 
     if (this.hasAdvancePayment) {
-        this.payment1.disable({ emitEvent: false });
-    } else {
-        this.payment1.enable({ emitEvent: false });
+      this.toastService.error('Advance payment already exists.');
+      return false;
     }
 
-    if (this.hasAdvancePayment && !this.hasBalancePayment) {
-        this.payment2.enable({ emitEvent: false });
-    } else {
-        this.payment2.disable({ emitEvent: false });
+    return true;
+  }
+
+  private canAddBalancePayment(): boolean {
+    if (!this.measurementId || this.measurementId <= 0) {
+      this.toastService.error('Valid measurement ID is required.');
+      return false;
     }
 
-    this.showPayment2 = this.hasAdvancePayment;
+    if (!this.measurement) {
+      this.toastService.error('Measurement not loaded.');
+      return false;
+    }
 
-    this.onPaymentTypeChange(this.payment1);
-    this.onPaymentTypeChange(this.payment2);
+    if (!this.hasAdvancePayment) {
+      this.toastService.error(
+        'Please save Advance payment before Balance payment.'
+      );
+      return false;
+    }
 
-}
-  
-private canAddAdvancePayment(): boolean {
+    if (this.hasBalancePayment) {
+      this.toastService.error('Balance payment already exists.');
+      return false;
+    }
 
-  if (!this.measurementId || this.measurementId <= 0) {
-    this.toastService.error('Valid measurement ID is required.');
-    return false;
-  }
+    return true;
+  }  
 
-  if (!this.measurement) {
-    this.toastService.error('Measurement not loaded.');
-    return false;
-  }
+  getRemainingAfterPayment1(): number {
 
-  if (this.hasAdvancePayment) {
-    this.toastService.error('Advance payment already exists.');
-    return false;
-  }
+    const net = this.getNetAmount();
 
-  return true;
-}
+    const advance = this.getPayment1Amount();
 
-private canAddBalancePayment(): boolean {
-  if (!this.measurementId || this.measurementId <= 0) {
-    this.toastService.error('Valid measurement ID is required.');
-    return false;
-  }
-
-  if (!this.measurement) {
-    this.toastService.error('Measurement not loaded.');
-    return false;
-  }
-
-  if (!this.hasAdvancePayment) {
-    this.toastService.error(
-      'Please save Advance payment before Balance payment.'
+    return Math.max(
+      Math.round((net - advance) * 100) / 100,
+      0
     );
-    return false;
   }
 
-  if (this.hasBalancePayment) {
-    this.toastService.error('Balance payment already exists.');
-    return false;
+  getFinalBalanceAmount(): number {
+
+    const netAmount = this.getNetAmount();
+    const totalPaid = this.getTotalPaymentAmount();
+
+    return Math.max(
+      Math.round((netAmount - totalPaid) * 100) / 100,
+      0
+    );
   }
 
-  return true;
-}  
+  isPayment1AmountExceeded(): boolean {
+    return this.getPayment1Amount() > this.getNetAmount();
+  }
 
-getRemainingAfterPayment1(): number {
+  isPayment2AmountExceeded(): boolean {
+    return this.getPayment2Amount() > this.getRemainingAfterPayment1();
+  }
 
-  const net = this.getNetAmount();
+  isPaymentTotalExceeded(): boolean {
+    return this.getTotalPaymentAmount() > this.getNetAmount();
+  }
 
-  const advance = this.getPayment1Amount();
+  onPayment1AmountChange(): void {
+    this.calculateSummary();
+    this.updatePaymentStatus();
+  }
 
-  return Math.max(
-    Math.round((net - advance) * 100) / 100,
-    0
-  );
-}
-getFinalBalanceAmount(): number {
+  onPayment2AmountChange(): void {
+    this.calculateSummary();
+    this.updatePaymentStatus();
+  } 
 
-  const netAmount = this.getNetAmount();
-  const totalPaid = this.getTotalPaymentAmount();
+  calculateSummary(): void {
 
-  return Math.max(
-    Math.round((netAmount - totalPaid) * 100) / 100,
-    0
-  );
-}
-isPayment1AmountExceeded(): boolean {
-  return this.getPayment1Amount() > this.getNetAmount();
-}
+    const totalValue = this.billingForm.get('totalAmount')?.value;
 
-isPayment2AmountExceeded(): boolean {
-  return this.getPayment2Amount() > this.getRemainingAfterPayment1();
-}
+    if (totalValue === null || totalValue === '') {
 
-isPaymentTotalExceeded(): boolean {
-  return this.getTotalPaymentAmount() > this.getNetAmount();
-}
+      this.billingForm.patchValue({
+        netAmount: null,
+        totalPaidAmount: 0,
+        balanceAmount: 0
+      }, { emitEvent: false });
 
-onPayment1AmountChange(): void {
-  this.calculateSummary();
-  this.updatePaymentStatus();
-}
+      return;
+    }
 
-onPayment2AmountChange(): void {
-  this.calculateSummary();
-  this.updatePaymentStatus();
-} 
-calculateSummary(): void {
+    const net = this.getNetAmount();
 
-  const totalValue = this.billingForm.get('totalAmount')?.value;
+    const paid = this.getTotalPaymentAmount();
 
-  if (totalValue === null || totalValue === '') {
+    const balance = Math.max(
+      Math.round((net - paid) * 100) / 100,
+      0
+    );
 
     this.billingForm.patchValue({
-      netAmount: null,
-      totalPaidAmount: 0,
-      balanceAmount: 0
-    }, { emitEvent: false });
 
-    return;
+      netAmount: net,
+
+      totalPaidAmount: paid,
+
+      balanceAmount: balance
+
+    }, { emitEvent: false });
   }
 
-  const net = this.getNetAmount();
-
-  const paid = this.getTotalPaymentAmount();
-
-  const balance = Math.max(
-    Math.round((net - paid) * 100) / 100,
-    0
-  );
-
-  this.billingForm.patchValue({
-
-    netAmount: net,
-
-    totalPaidAmount: paid,
-
-    balanceAmount: balance
-
-  }, { emitEvent: false });
-}
-onPaymentCompleted(): void {
+  onPaymentCompleted(): void {
     // Refresh actual payment records after successful payment.
     this.getMeasurementById();
   }
 
-// Generic notes total calculation
-getCashNotesTotal(payment: FormGroup): number {
+  // Generic notes total calculation
+  getCashNotesTotal(payment: FormGroup): number {
 
-  if (!payment || Number(payment.get('paymentType')?.value) !== PaymentType.Cash) {
-    return 0;
-  }
-
-  const notesTotal = this.cashDenominations.reduce(
-    (total, item) => {
-      const count = Number(payment.get(item.field)?.value) || 0;
-      return total + (count * item.value);},0);
-  const coins = Number(payment.get('coins')?.value) || 0;
-  return notesTotal + coins;
-}
-
-// Generic notes count calculation
-getCashNotesCount(payment: FormGroup): number {
-  if (!payment) {
-    return 0;
-  }
-
-  return this.cashDenominations.reduce(
-    (total, item) => {
-      return total + (Number(payment.get(item.field)?.value) || 0);
-    },0) + (Number(payment.get('coins')?.value) || 0);
-}
-
-// Generic cash mismatch validation
-isCashMismatch(payment: FormGroup): boolean {
-
-  if (!payment) {
-    return false;
-  }
-
-  // Ignore cash validation for Bank payment.
-  if (Number(payment.get('paymentType')?.value) !== PaymentType.Cash) {
-    return false;
-  }
-
-  const amount = Number(payment.get('amount')?.value) || 0;
-
-  const cashTotal = this.getCashNotesTotal(payment);
-
-  return Math.round(amount * 100) !== Math.round(cashTotal * 100);
-}
-
-private readonly cashNoteControls = [
-  'notes2000',
-  'notes1000',
-  'notes500',
-  'notes200',
-  'notes100',
-  'notes50',
-  'notes20',
-  'notes10',
-  'notes5',
-  'coins'
-];
-
-isPayment2CashMismatch(): boolean {
-  return this.isCashMismatch(this.payment2);
-}
-
-onPaymentTypeChange(payment: FormGroup): void {
-
-  const paymentType = Number(
-    payment.get('paymentType')?.value
-  );
-
-  const isCash = paymentType === PaymentType.Cash;
-
-  const sourceAccountControl = payment.get('sourceAccountId');
-  const chequeControl = payment.get('chequeNumber');
-
-  // Cash denomination controls
-  this.cashNoteControls.forEach(controlName => {
-
-    const control = payment.get(controlName);
-
-    if (isCash) {
-      control?.enable({ emitEvent: false });
-    } else {
-      control?.disable({ emitEvent: false });
+    if (!payment || Number(payment.get('paymentType')?.value) !== PaymentType.Cash) {
+      return 0;
     }
 
-  });
+    const notesTotal = this.cashDenominations.reduce(
+      (total, item) => {
+        const count = Number(payment.get(item.field)?.value) || 0;
+        return total + (count * item.value);},0);
+    const coins = Number(payment.get('coins')?.value) || 0;
+    return notesTotal + coins;
+  }
 
-  if (isCash) {
+  // Generic notes count calculation
+  getCashNotesCount(payment: FormGroup): number {
+    if (!payment) {
+      return 0;
+    }
 
-    // Cash -> Cash In Hand
-    sourceAccountControl?.setValue(
-      this.cashInHandAccount?.id || '',
-      { emitEvent: false }
+    return this.cashDenominations.reduce(
+      (total, item) => {
+        return total + (Number(payment.get(item.field)?.value) || 0);
+      },0) + (Number(payment.get('coins')?.value) || 0);
+  }
+
+  // Generic cash mismatch validation
+  isCashMismatch(payment: FormGroup): boolean {
+
+    if (!payment) {
+      return false;
+    }
+
+    // Ignore cash validation for Bank payment.
+    if (Number(payment.get('paymentType')?.value) !== PaymentType.Cash) {
+      return false;
+    }
+
+    const amount = Number(payment.get('amount')?.value) || 0;
+
+    const cashTotal = this.getCashNotesTotal(payment);
+
+    return Math.round(amount * 100) !== Math.round(cashTotal * 100);
+  }
+
+  private readonly cashNoteControls = [
+    'notes2000',
+    'notes1000',
+    'notes500',
+    'notes200',
+    'notes100',
+    'notes50',
+    'notes20',
+    'notes10',
+    'notes5',
+    'coins'
+  ];
+
+  isPayment2CashMismatch(): boolean {
+    return this.isCashMismatch(this.payment2);
+  }
+
+  onPaymentTypeChange(payment: FormGroup): void {
+
+    const paymentType = Number(
+      payment.get('paymentType')?.value
     );
 
-    sourceAccountControl?.clearValidators();
+    const isCash = paymentType === PaymentType.Cash;
 
-    // Cheque number not required for Cash
-    chequeControl?.clearValidators();
+    const sourceAccountControl = payment.get('sourceAccountId');
+    const chequeControl = payment.get('chequeNumber');
 
-  } else if (paymentType === PaymentType.Bank) {
+    // Cash denomination controls
+    this.cashNoteControls.forEach(controlName => {
 
-    // Bank -> Bank Account
-    sourceAccountControl?.setValidators([
-      Validators.required
-    ]);
+      const control = payment.get(controlName);
 
-    const selectedBank = this.bankAccounts.find(
-      acc =>
-        Number(acc.id) ===
-        Number(sourceAccountControl?.value)
-    ) || this.bankAccounts.find(
-      acc => acc.isDefault === true
-    ) || this.bankAccounts[0];
+      if (isCash) {
+        control?.enable({ emitEvent: false });
+      } else {
+        control?.disable({ emitEvent: false });
+      }
 
-    sourceAccountControl?.setValue(
-      selectedBank?.id || '',
-      { emitEvent: false }
-    );
+    });
 
-    // Cheque number required for Bank
-    chequeControl?.setValidators([
-      Validators.required,
-      Validators.maxLength(20)
-    ]);
+    if (isCash) {
+
+      // Cash -> Cash In Hand
+      sourceAccountControl?.setValue(
+        this.cashInHandAccount?.id || '',
+        { emitEvent: false }
+      );
+
+      sourceAccountControl?.clearValidators();
+
+      // Cheque number not required for Cash
+      chequeControl?.clearValidators();
+
+    } else if (paymentType === PaymentType.Bank) {
+
+      // Bank -> Bank Account
+      sourceAccountControl?.setValidators([
+        Validators.required
+      ]);
+
+      const selectedBank = this.bankAccounts.find(
+        acc =>
+          Number(acc.id) ===
+          Number(sourceAccountControl?.value)
+      ) || this.bankAccounts.find(
+        acc => acc.isDefault === true
+      ) || this.bankAccounts[0];
+
+      sourceAccountControl?.setValue(
+        selectedBank?.id || '',
+        { emitEvent: false }
+      );
+
+      // Cheque number required for Bank
+      chequeControl?.setValidators([
+        Validators.required,
+        Validators.maxLength(20)
+      ]);
+
+    }
+
+    sourceAccountControl?.updateValueAndValidity({
+      emitEvent: false
+    });
+
+    chequeControl?.updateValueAndValidity({
+      emitEvent: false
+    });
 
   }
 
-  sourceAccountControl?.updateValueAndValidity({
-    emitEvent: false
-  });
+  onPayment1TypeChange(): void {
+      this.onPaymentTypeChange(this.payment1);
+  }
 
-  chequeControl?.updateValueAndValidity({
-    emitEvent: false
-  });
+  onPayment2TypeChange(): void {
+      this.onPaymentTypeChange(this.payment2);
+  }
 
-}
+  isPayment1Cash(): boolean {
+    return Number(this.payment1.get('paymentType')?.value) === PaymentType.Cash;
+  }
 
-onPayment1TypeChange(): void {
-    this.onPaymentTypeChange(this.payment1);
-}
+  isPayment2Cash(): boolean {
+    return Number(this.payment2.get('paymentType')?.value) === PaymentType.Cash;
+  }
 
-onPayment2TypeChange(): void {
-    this.onPaymentTypeChange(this.payment2);
-}
+  isPayment1Bank(): boolean {
+      return Number(
+          this.payment1.get('paymentType')?.value
+      ) === PaymentType.Bank;
+  }
 
-isPayment1Cash(): boolean {
-  return Number(this.payment1.get('paymentType')?.value) === PaymentType.Cash;
-}
+  isPayment2Bank(): boolean {
+      return Number(
+          this.payment2.get('paymentType')?.value
+      ) === PaymentType.Bank;
+  }
 
-isPayment2Cash(): boolean {
-  return Number(this.payment2.get('paymentType')?.value) === PaymentType.Cash;
-}
-isPayment1Bank(): boolean {
-    return Number(
-        this.payment1.get('paymentType')?.value
-    ) === PaymentType.Bank;
-}
+  getPayment1NotesTotal(): number {
+    return this.getCashNotesTotal(this.payment1);
+  }
 
-isPayment2Bank(): boolean {
-    return Number(
-        this.payment2.get('paymentType')?.value
-    ) === PaymentType.Bank;
-}
+  getPayment2NotesTotal(): number {
+    return this.getCashNotesTotal(this.payment2);
+  }
 
-getPayment1NotesTotal(): number {
-  return this.getCashNotesTotal(this.payment1);
-}
+  private createPaymentPayload(payment: FormGroup, paymentSequence: PaymentSequence): any {
+      const raw = payment.getRawValue();
+      return {
+          id: raw.id || 0,
+          measurementId: this.measurementId,
+          companyId: this.companyId,
+          paymentSequence: paymentSequence,
+          amount: Number(raw.amount),
+          paymentType: Number(raw.paymentType),
+          // Both Cash and Bank use sourceAccountId
+          sourceAccountId: Number(raw.sourceAccountId),
+          chequeNumber: raw.chequeNumber || null,
+          notes2000: Number(raw.notes2000) || 0,
+          notes1000: Number(raw.notes1000) || 0,
+          notes500: Number(raw.notes500) || 0,
+          notes200: Number(raw.notes200) || 0,
+          notes100: Number(raw.notes100) || 0,
+          notes50: Number(raw.notes50) || 0,
+          notes20: Number(raw.notes20) || 0,
+          notes10: Number(raw.notes10) || 0,
+          notes5: Number(raw.notes5) || 0,
+          coins: Number(raw.coins) || 0
+      };
 
-getPayment2NotesTotal(): number {
-  return this.getCashNotesTotal(this.payment2);
-}
+  }
 
-private createPaymentPayload(
-    payment: FormGroup,
-    paymentSequence: PaymentSequence
-): any {
+  onPayment1Submit(): void {
+    if (!this.canAddAdvancePayment()) {
+      return;
+    }
 
-    const raw = payment.getRawValue();
+    if (this.isSaving || this.paymentSubmissionInProgress) {
+      return;
+    }
 
-    return {
+    if (this.payment1.invalid) {
+      this.payment1.markAllAsTouched();
+      return;
+    }
 
-        id: raw.id || 0,
-        measurementId: this.measurementId,
-        companyId: this.companyId,
-        paymentSequence: paymentSequence,
-        amount: Number(raw.amount),
-        paymentType: Number(raw.paymentType),
+    if (this.getPayment1Amount() <= 0) {
+      this.toastService.error('Advance amount must be greater than zero.');
+      return;
+    }
 
-        // Both Cash and Bank use sourceAccountId
-        sourceAccountId: Number(raw.sourceAccountId),
-        chequeNumber: raw.chequeNumber || null,
+    if (this.isPayment1AmountExceeded()) {
+      this.toastService.error('Advance cannot exceed Net Amount.');
+      return;
+    }
 
-        notes2000: Number(raw.notes2000) || 0,
-        notes1000: Number(raw.notes1000) || 0,
-        notes500: Number(raw.notes500) || 0,
-        notes200: Number(raw.notes200) || 0,
-        notes100: Number(raw.notes100) || 0,
-        notes50: Number(raw.notes50) || 0,
-        notes20: Number(raw.notes20) || 0,
-        notes10: Number(raw.notes10) || 0,
-        notes5: Number(raw.notes5) || 0,
-
-        coins: Number(raw.coins) || 0
-
-    };
-
-}
-
-onPayment1Submit(): void {
-  if (!this.canAddAdvancePayment()) {
+    if (this.isCashMismatch(this.payment1)) {
+      this.toastService.error('Cash notes must match Advance amount.');
+      return;
+    }
+    if (this.isPayment1Bank() && !this.payment1.get('chequeNumber')?.value?.trim()) {
+      this.toastService.error('Please enter Cheque / UPI Number.');
     return;
   }
+    if (isNaN(Number(this.payment1.get('sourceAccountId')?.value)) &&
+      this.isPayment1Bank()) {
 
-  if (this.isSaving || this.paymentSubmissionInProgress) {
-    return;
+      this.toastService.error('Please select Source Account.');
+      return;
   }
 
-  if (this.payment1.invalid) {
-    this.payment1.markAllAsTouched();
-    return;
+  if (
+      this.isPayment1Bank() &&
+      !this.payment1.get('sourceAccountId')?.value
+  ) {
+      this.toastService.error('Please select Source Account.');
+      return;
   }
 
-  if (this.getPayment1Amount() <= 0) {
-    this.toastService.error('Advance amount must be greater than zero.');
-    return;
+    this.isSaving = true;
+    this.paymentSubmissionInProgress = true;  
+
+    const payload = this.createPaymentPayload(this.payment1,PaymentSequence.Advance);
+    payload.totalAmount = this.billingForm.get('totalAmount')?.value;
+    payload.discountAmount = this.billingForm.get('discountAmount')?.value || 0;
+    payload.netAmount = this.billingForm.get('netAmount')?.value || 0;
+    this.tailoringService.AddPayment(this.measurementId, payload)
+      .pipe(
+        finalize(() => {
+          this.isSaving = false;
+          this.paymentSubmissionInProgress = false;})
+      )
+      .subscribe({
+        next: (response: any) => {
+          this.toastService.success('Advance payment saved successfully.');
+          this.getMeasurementById();
+        },
+        error: (error: any) => {
+          this.toastService.error(error?.error?.message ||'Unable to save Advance payment.');
+        }
+      });
   }
 
-  if (this.isPayment1AmountExceeded()) {
-    this.toastService.error('Advance cannot exceed Net Amount.');
-    return;
-  }
+  onPayment2Submit(): void {
+    if (!this.canAddBalancePayment()) {
+      return;
+    }
 
-  if (this.isCashMismatch(this.payment1)) {
-    this.toastService.error('Cash notes must match Advance amount.');
-    return;
+    if (this.isSaving || this.paymentSubmissionInProgress) {
+      return;
+    }
+
+    if (this.payment2.invalid) {
+      this.payment2.markAllAsTouched();
+      return;
+    }
+
+    if (this.getPayment2Amount() <= 0) {
+      this.toastService.error(
+        'Balance amount must be greater than zero.'
+      );
+      return;
+    }
+
+    if (this.isPayment2AmountExceeded()) {
+      this.toastService.error(
+        'Balance payment cannot exceed remaining amount.'
+      );
+      return;
+    }
+
+    if (this.isPaymentTotalExceeded()) {
+      this.toastService.error('Total payment cannot exceed Net Amount.');
+      return;
+    }
+
+    if (this.isCashMismatch(this.payment2)) {
+      this.toastService.error('Cash notes must match Balance amount.');
+      return;
+    }
+    if (this.isPayment2Bank() && !this.payment2.get('sourceAccountId')?.value) {
+      this.toastService.error('Please select Source Account.');
+      return;
   }
-  if (this.isPayment1Bank() && !this.payment1.get('chequeNumber')?.value?.trim()) {
+  if (
+    this.isPayment2Bank() &&
+    !this.payment2.get('chequeNumber')?.value?.trim()
+  ) {
     this.toastService.error('Please enter Cheque / UPI Number.');
-  return;
-}
-  if (isNaN(Number(this.payment1.get('sourceAccountId')?.value)) &&
-    this.isPayment1Bank()) {
-
-    this.toastService.error('Please select Source Account.');
-    return;
-}
-
-if (
-    this.isPayment1Bank() &&
-    !this.payment1.get('sourceAccountId')?.value
-) {
-    this.toastService.error('Please select Source Account.');
-    return;
-}
-
-  this.isSaving = true;
-  this.paymentSubmissionInProgress = true;  
-
-  const payload = this.createPaymentPayload(this.payment1,PaymentSequence.Advance);
-  payload.totalAmount = this.billingForm.get('totalAmount')?.value;
-  payload.discountAmount = this.billingForm.get('discountAmount')?.value || 0;
-  payload.netAmount = this.billingForm.get('netAmount')?.value || 0;
-  this.tailoringService.AddPayment(this.measurementId, payload)
-    .pipe(
-      finalize(() => {
-        this.isSaving = false;
-        this.paymentSubmissionInProgress = false;})
-    )
-    .subscribe({
-      next: (response: any) => {
-        this.toastService.success('Advance payment saved successfully.');
-        this.getMeasurementById();
-      },
-      error: (error: any) => {
-        this.toastService.error(error?.error?.message ||'Unable to save Advance payment.');
-      }
-    });
-}
-
-onPayment2Submit(): void {
-  if (!this.canAddBalancePayment()) {
     return;
   }
 
-  if (this.isSaving || this.paymentSubmissionInProgress) {
-    return;
+    this.isSaving = true;
+    this.paymentSubmissionInProgress = true;
+
+    const payload = this.createPaymentPayload(this.payment2, PaymentSequence.Balance);
+    payload.totalAmount = this.billingForm.get('totalAmount')?.value;
+    payload.discountAmount = this.billingForm.get('discountAmount')?.value;
+    payload.netAmount = this.billingForm.get('netAmount')?.value;
+    this.tailoringService.AddPayment(this.measurementId, payload)
+      .pipe(
+        finalize(() => {
+          this.isSaving = false;
+          this.paymentSubmissionInProgress = false;
+        })
+      )
+      .subscribe({
+        next: (response: any) => {
+          this.toastService.success('Balance payment saved successfully.');
+          this.getMeasurementById();
+        },
+        error: (error: any) => {
+          this.toastService.error(error?.error?.message ||'Unable to save Balance payment.');
+        }
+      });
+  } 
+
+  backToMeasurement(): void {    
+    if (!this.measurementId) {
+      return;
+    }
+
+    this.router.navigate([`tailoring/measurement/edit/${this.measurementId}`]);
   }
-
-  if (this.payment2.invalid) {
-    this.payment2.markAllAsTouched();
-    return;
-  }
-
-  if (this.getPayment2Amount() <= 0) {
-    this.toastService.error(
-      'Balance amount must be greater than zero.'
-    );
-    return;
-  }
-
-  if (this.isPayment2AmountExceeded()) {
-    this.toastService.error(
-      'Balance payment cannot exceed remaining amount.'
-    );
-    return;
-  }
-
-  if (this.isPaymentTotalExceeded()) {
-    this.toastService.error(
-      'Total payment cannot exceed Net Amount.'
-    );
-    return;
-  }
-
-  if (this.isCashMismatch(this.payment2)) {
-    this.toastService.error(
-      'Cash notes must match Balance amount.'
-    );
-    return;
-  }
-  if (this.isPayment2Bank() && !this.payment2.get('sourceAccountId')?.value) {
-    this.toastService.error('Please select Source Account.');
-    return;
-}
-if (
-  this.isPayment2Bank() &&
-  !this.payment2.get('chequeNumber')?.value?.trim()
-) {
-  this.toastService.error('Please enter Cheque / UPI Number.');
-  return;
-}
-
-  this.isSaving = true;
-  this.paymentSubmissionInProgress = true;
-
-  const payload = this.createPaymentPayload(this.payment2, PaymentSequence.Balance);
-  payload.totalAmount = this.billingForm.get('totalAmount')?.value;
-  payload.discountAmount = this.billingForm.get('discountAmount')?.value;
-  payload.netAmount = this.billingForm.get('netAmount')?.value;
-  this.tailoringService.AddPayment(this.measurementId, payload)
-    .pipe(
-      finalize(() => {
-        this.isSaving = false;
-        this.paymentSubmissionInProgress = false;
-      })
-    )
-    .subscribe({
-      next: (response: any) => {
-        this.toastService.success('Balance payment saved successfully.');
-        this.getMeasurementById();
-      },
-      error: (error: any) => {
-        this.toastService.error(error?.error?.message ||'Unable to save Balance payment.');
-      }
-    });
-} 
-
-backToMeasurement(): void {    
-  if (!this.measurementId) {
-    return;
-  }
-
-  this.router.navigate([`tailoring/measurement/edit/${this.measurementId}`]);
-}
 }

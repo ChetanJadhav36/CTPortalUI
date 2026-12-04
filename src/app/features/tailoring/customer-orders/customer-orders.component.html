@@ -149,6 +149,7 @@
                   <th pSortableColumn="lowerGarmentType"> Lower Garment <p-sortIcon field="lowerGarmentType"></p-sortIcon></th>
                   <th pSortableColumn="totalQuantity"> Qty <p-sortIcon field="totalQuantity"></p-sortIcon></th>
                   <th pSortableColumn="totalAmount"> Total Amount <p-sortIcon field="totalAmount"></p-sortIcon></th>
+                  <th pSortableColumn="netAmount"> Net Amount <p-sortIcon field="netAmount"></p-sortIcon></th>
                   <th pSortableColumn="advanceAmount"> Advance <p-sortIcon field="advanceAmount"></p-sortIcon></th>
                   <th pSortableColumn="balanceAmount"> Balance <p-sortIcon field="balanceAmount"></p-sortIcon></th>
                   <th>Action</th>
@@ -165,9 +166,10 @@
                   <td>{{ order.upperGarmentType }}</td>
                   <td>{{ order.lowerGarmentType }}</td>
                   <td>{{ order.totalQuantity }}</td>
-                  <td class="fw-bold text-success"> ₹{{ order.totalAmount }} </td>
-                  <td>₹{{ order.advanceAmount }}</td>
-                  <td class="text-danger"> ₹{{ order.balanceAmount }} </td>
+                  <td class="fw-bold"> ₹{{ order.totalAmount }} </td>
+                  <td class="fw-bold text-success"> ₹{{ order.netAmount }} </td>
+                  <td class="fw-bold text-success">₹{{ order.advanceAmount }}</td>
+                  <td class="fw-bold text-danger"> ₹{{ order.balanceAmount }} </td>
                   <td>
                     <button
                       type="button"

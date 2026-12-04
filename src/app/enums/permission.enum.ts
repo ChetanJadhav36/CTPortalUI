@@ -63,7 +63,8 @@ export enum VoucherReportType
     BDEP = 3,   // Bank Deposit
     EADV = 4,   // Employee Advance
     SAL = 5,    // Salary
-    JV = 6      // Journal Voucher
+    JV = 6,      // Journal Voucher
+    MRP = 7
 }
 export enum TransactionStatus {
     Draft = 1,
