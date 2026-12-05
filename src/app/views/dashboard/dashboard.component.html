@@ -131,6 +131,28 @@
             </tbody>
           </table>
         </div>
+
+        <!-- Today's Delivery -->
+        <div class="mb-4">
+          <table class="table table-bordered table-sm w-auto">
+            <thead>
+              <tr>
+                <th class="bg-primary text-white">Today</th>
+                <th class="bg-primary text-white">Pending</th>
+                <th class="bg-primary text-white">Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="fw-bold">Payment</td>
+                <td>{{ dashboard.todayDeliveryPending || 0 }}</td>
+                <td class="fw-bold text-success">
+                  ₹{{ dashboard.todayDeliveryAmount || 0 }}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div> 
       </div>
 
       <!-- Column 2: Advances + Salaries -->
@@ -163,6 +185,7 @@
             </tbody>
           </table>
         </div>
+
         <!-- Salaries -->
         <div class="mb-4">
           <table class="table table-bordered table-sm w-auto">
@@ -186,6 +209,28 @@
                 <td>{{ dashboard.salaryPaymentPending || 0 }}</td>
                 <td class="fw-bold text-success">
                   ₹{{ dashboard.salaryPaymentAmount || 0 }}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+         <!-- Tomorrow's Delivery -->
+        <div class="mb-4">
+          <table class="table table-bordered table-sm w-auto">
+            <thead>
+              <tr>
+                <th class="bg-primary text-white">Tmrw</th>
+                <th class="bg-primary text-white">Pending</th>
+                <th class="bg-primary text-white">Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="fw-bold">Payment</td>
+                <td>{{ dashboard.tomorrowDeliveryPending || 0 }}</td>
+                <td class="fw-bold text-success">
+                  ₹{{ dashboard.tomorrowDeliveryAmount || 0 }}
                 </td>
               </tr>
             </tbody>

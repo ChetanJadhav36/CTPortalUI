@@ -17,7 +17,10 @@ export class TailoringService {
   
   constructor(private http: HttpClient) { }
   
-  // #region Measurements API
+  // #region Measurements API  
+  getMeasurementDeliveryDashboardSummary(companyId: number): Observable<any> {
+    return this.http.get<any>(`${this.base}/Measurements/measurement-delivery-dashboard-summary?companyId=${companyId}`, { headers: this.httpOptions });
+  }
 
   // Get all measurements by company ID
   getMeasurementsByCompanyId(companyId: number): Observable<any> {

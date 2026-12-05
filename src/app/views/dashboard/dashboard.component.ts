@@ -4,6 +4,7 @@ import { AuthService } from '../../services/auth.service';
 import { FinanceService } from '../../services/finance.service';
 import { ToastService } from '../../services/toast.service';
 import { forkJoin } from 'rxjs';
+import { TailoringService } from '../../services/tailoring.service';
 
 @Component({
   templateUrl: 'dashboard.component.html',
@@ -27,12 +28,19 @@ export class DashboardComponent implements OnInit {
   salaryApprovalPending: 0,
   salaryApprovalAmount: 0,
   salaryPaymentPending: 0,
-  salaryPaymentAmount: 0
+  salaryPaymentAmount: 0,
+
+  todayDeliveryPending: 0,
+  todayDeliveryAmount: 0,
+
+  tomorrowDeliveryPending: 0,
+  tomorrowDeliveryAmount: 0
 };
    constructor(        
     private authService: AuthService,      
     private financeService: FinanceService,
-    private toastService:ToastService    
+    private tailoringService: TailoringService,
+    private toastService:ToastService   
   ) {
       const authData = this.authService.getUserAuthData();
       if (authData && authData.userId) {   
@@ -71,7 +79,8 @@ loadDashboardSummary(): void {
     expenses: this.financeService.getExpenseDashboardSummary(this.companyId),
     bankDeposits: this.financeService.getBankDepositDashboardSummary(this.companyId),
     advances: this.financeService.getEmployeeAdvancesDashboardSummary(this.companyId),
-    salaries: this.financeService.getSalaryDashboardSummary(this.companyId)
+    salaries: this.financeService.getSalaryDashboardSummary(this.companyId),
+    measurementDeliveries: this.tailoringService.getMeasurementDeliveryDashboardSummary(this.companyId)
   }).subscribe({next: (response: any) => {        
       // Expenses
       this.dashboard.expenseApprovalPending = response.expenses?.draftPendingCount ?? 0;
@@ -96,6 +105,12 @@ loadDashboardSummary(): void {
       this.dashboard.salaryApprovalAmount = response.salaries?.draftPendingAmount ?? 0;
       this.dashboard.salaryPaymentPending = response.salaries?.paymentPendingCount ?? 0;
       this.dashboard.salaryPaymentAmount = response.salaries?.paymentPendingAmount ?? 0;
+
+      // Measurement Deliveries
+      this.dashboard.todayDeliveryPending = response.measurementDeliveries?.todayPendingCount ?? 0;
+      this.dashboard.todayDeliveryAmount = response.measurementDeliveries?.todayPendingAmount ?? 0;
+      this.dashboard.tomorrowDeliveryPending = response.measurementDeliveries?.tomorrowPendingCount ?? 0;
+      this.dashboard.tomorrowDeliveryAmount = response.measurementDeliveries?.tomorrowPendingAmount ?? 0;
     },
     error: (error) => {
       this.toastService.error(
