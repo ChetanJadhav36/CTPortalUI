@@ -31,8 +31,7 @@ paymentDetails = {
     referenceNumber: ''
   };
 
-cashNotesForm = new FormGroup({
-  notes2000: new FormControl<number | null>(null),
+cashNotesForm = new FormGroup({  
   notes500: new FormControl<number | null>(null),
   notes200: new FormControl<number | null>(null),
   notes100: new FormControl<number | null>(null),
@@ -176,8 +175,7 @@ onPaymentTypeChange(): void {
 
 getNotesCountTotal(): number {
     const val = this.cashNotesForm.getRawValue();
-    return (
-      (val.notes2000 || 0) +
+    return (      
       (val.notes500 || 0) +
       (val.notes200 || 0) +
       (val.notes100 || 0) +
@@ -191,8 +189,7 @@ getNotesCountTotal(): number {
   // NOTES TOTAL AMOUNT
   getNotesTotal(): number {
       const val = this.cashNotesForm.getRawValue();
-      return (
-        ((val.notes2000 || 0) * 2000) +
+      return (        
         ((val.notes500 || 0) * 500) +
         ((val.notes200 || 0) * 200) +
         ((val.notes100 || 0) * 100) +
@@ -224,8 +221,7 @@ private prepareCashNotesData(): any {
   const data = this.cashNotesForm.getRawValue();
 
   return {
-    ...data,
-    notes2000: data.notes2000 ?? 0,    
+    ...data,    
     notes500: data.notes500 ?? 0,
     notes200: data.notes200 ?? 0,
     notes100: data.notes100 ?? 0,
@@ -273,8 +269,7 @@ private prepareCashNotesData(): any {
       bankName: paymentType === PaymentType.Bank ? this.paymentDetails.bankName : null,
       referenceNumber: paymentType === PaymentType.Bank ? this.paymentDetails.referenceNumber : null,
 
-      // Cash notes
-      notes2000: cashNotes.notes2000,
+      // Cash notes      
       notes500: cashNotes.notes500,
       notes200: cashNotes.notes200,
       notes100: cashNotes.notes100,

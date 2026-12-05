@@ -36,8 +36,7 @@ cols = [
     { field: 'systemAmount', header: 'System Amount' },
     { field: 'amount', header: 'Amount' },
     { field: 'amountDifference', header: 'Amount Difference' },
-
-    { field: 'notes2000', header: '₹2000' },
+    
     { field: 'notes500', header: '₹500' },
     { field: 'notes200', header: '₹200' },
     { field: 'notes100', header: '₹100' },
@@ -125,8 +124,7 @@ cols = [
       'System Amount': row.systemAmount ?? 0,
       'Amount': row.amount ?? 0,      
       'Amount Difference': row.amountDifference ?? 0,
-      // Cash Notes
-      '₹2000': row.cashNotes?.notes2000 ?? 0,
+      // Cash Notes      
       '₹500': row.cashNotes?.notes500 ?? 0,
       '₹200': row.cashNotes?.notes200 ?? 0,
       '₹100': row.cashNotes?.notes100 ?? 0,

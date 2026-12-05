@@ -63,7 +63,7 @@ export class MeasurementComponent {
     customer: this.fb.group({
       mobileNo: ['', Validators.required],
       customerName: ['', Validators.required],
-      orderNo: [{ value: '', disabled: true }],
+      orderNo: [{ value: 0, disabled: true }],
       orderDate: [''],
       deliveryDate: ['', Validators.required]
     }),

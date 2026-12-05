@@ -74,9 +74,7 @@ cashNotesForm = new FormGroup({
   voucherType: new FormControl(BankDepositType.BDEP),
   paymentType: new FormControl(PaymentType.Cash),
 
-  // Cash
-  notes2000: new FormControl<number | null>(null),
-  notes1000: new FormControl<number | null>(null),
+  // Cash 
   notes500: new FormControl<number | null>(null),
   notes200: new FormControl<number | null>(null),
   notes100: new FormControl<number | null>(null),
@@ -202,8 +200,6 @@ cashNotesForm = new FormGroup({
     // Patch cash notes form (only if payment type is Cash or data exists)
     if (expenseData.paymentType === 'Cash') {
       this.cashNotesForm.patchValue({
-        notes2000: expenseData.notes2000,
-        notes1000: expenseData.notes1000,
         notes500: expenseData.notes500,
         notes200: expenseData.notes200,
         notes100: expenseData.notes100,
@@ -303,7 +299,7 @@ cashNotesForm = new FormGroup({
 
   disableCashSection() {
     const controls = [
-      'notes2000','notes1000','notes500','notes200',
+      'notes500','notes200',
       'notes100','notes50','notes20','notes10','notes5','coins'
     ];
 
@@ -314,7 +310,7 @@ cashNotesForm = new FormGroup({
 
   enableCashSection() {
     const controls = [
-      'notes2000','notes1000','notes500','notes200',
+      'notes500','notes200',
       'notes100','notes50','notes20','notes10','notes5','coins'
     ];
 
@@ -326,9 +322,7 @@ cashNotesForm = new FormGroup({
   getNotesCountTotal(): number {
   const val = this.cashNotesForm.getRawValue();
 
-  return (
-    Number(val.notes2000 ?? 0) +
-    Number(val.notes1000 ?? 0) +
+  return (    
     Number(val.notes500 ?? 0) +
     Number(val.notes200 ?? 0) +
     Number(val.notes100 ?? 0) +
@@ -344,8 +338,6 @@ cashNotesForm = new FormGroup({
   const val = this.cashNotesForm.getRawValue();
 
   return (
-    Number(val.notes2000 ?? 0) * 2000 +
-    Number(val.notes1000 ?? 0) * 1000 +
     Number(val.notes500 ?? 0) * 500 +
     Number(val.notes200 ?? 0) * 200 +
     Number(val.notes100 ?? 0) * 100 +
@@ -446,10 +438,8 @@ cashNotesForm = new FormGroup({
   
       companyId: this.companyId,
       paymentType: Number(bankDepositData.paymentType),
-      voucherType: BankDepositType.BDEP,
-  
-      notes2000: cashData.notes2000 ?? 0,
-      notes1000: cashData.notes1000 ?? 0,
+      voucherType: BankDepositType.BDEP, 
+      
       notes500: cashData.notes500 ?? 0,
       notes200: cashData.notes200 ?? 0,
       notes100: cashData.notes100 ?? 0,

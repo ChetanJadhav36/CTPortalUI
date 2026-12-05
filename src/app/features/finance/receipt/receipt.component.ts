@@ -65,9 +65,7 @@ export class ReceiptComponent {
    
     narration: new FormControl('', Validators.maxLength(250)),
     transactionNo: new FormControl('',Validators.required),    
-    isAmountPaid: new FormControl(true,Validators.required),    
-    notes2000: new FormControl<number | null>(null),
-    notes1000: new FormControl<number | null>(null),
+    isAmountPaid: new FormControl(true,Validators.required),        
     notes500: new FormControl<number | null>(null),
     notes100: new FormControl<number | null>(null),
     notes200: new FormControl<number | null>(null),
@@ -254,10 +252,7 @@ onGetReceiptById(id: any): void {
           narration: receiptData.narration,
           transactionNo: receiptData.transactionNo,
 
-          isAmountPaid: receiptData.paidBy ? true : false,
-
-          notes2000: receiptData.notes2000 === 0 ? null : receiptData.notes2000,
-          notes1000: receiptData.notes1000 === 0 ? null : receiptData.notes1000,
+          isAmountPaid: receiptData.paidBy ? true : false,          
           notes500: receiptData.notes500 === 0 ? null : receiptData.notes500,
           notes200: receiptData.notes200 === 0 ? null : receiptData.notes200,
           notes100: receiptData.notes100 === 0 ? null : receiptData.notes100,
@@ -450,7 +445,7 @@ onBankAccountChange(): void {
 
 disableCashSection() {
   const controls = [
-    'notes2000','notes1000','notes500','notes200',
+    'notes500','notes200',
     'notes100','notes50','notes20','notes10','notes5','coins'
   ];
 
@@ -461,7 +456,7 @@ disableCashSection() {
 
 enableCashSection() {
   const controls = [
-    'notes2000','notes1000','notes500','notes200',
+    'notes500','notes200',
     'notes100','notes50','notes20','notes10','notes5','coins'
   ];
 
@@ -472,9 +467,7 @@ enableCashSection() {
   // Calculate total number of notes
   getNotesCountTotal(): number {
   const val = this.receiptForm.value;
-  return (
-    (val.notes2000 || 0) +
-    (val.notes1000 || 0) +
+  return (    
     (val.notes500 || 0) +
     (val.notes200 || 0) +
     (val.notes100 || 0) +
@@ -488,9 +481,7 @@ enableCashSection() {
   // Existing function for total amount
   getNotesTotal(): number {
     const val = this.receiptForm.value;
-    return (
-      (val.notes2000 || 0) * 2000 +
-      (val.notes1000 || 0) * 1000 +
+    return (            
       (val.notes500 || 0) * 500 +
       (val.notes200 || 0) * 200 +
       (val.notes100 || 0) * 100 +
@@ -690,9 +681,7 @@ private prepareReceiptData(): any {
   const data = this.receiptForm.getRawValue();
 
   return {
-    ...data,
-    notes2000: data.notes2000 ?? 0,
-    notes1000: data.notes1000 ?? 0,
+    ...data,    
     notes500: data.notes500 ?? 0,
     notes200: data.notes200 ?? 0,
     notes100: data.notes100 ?? 0,

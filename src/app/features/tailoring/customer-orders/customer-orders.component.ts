@@ -23,7 +23,7 @@ export class CustomerOrdersComponent {
   searchFilters: any = {
     customerName: '',
     mobileNo: '',
-    orderNo: '',
+    orderNo: null,
     deliveryDate: null,
     fromDate: null,
     toDate: null,
@@ -60,7 +60,7 @@ export class CustomerOrdersComponent {
       companyId: Number(this.companyId),
       customerName: this.searchFilters.customerName?.trim() || null,
       mobileNo: this.searchFilters.mobileNo?.trim() || null,
-      orderNo: this.searchFilters.orderNo?.trim() || null,      
+      orderNo: this.searchFilters.orderNo || 0,      
       deliveryDate: this.dateUtcPipe.transform(this.searchFilters.deliveryDate,'withCurrentTime') || null,
       fromDate: this.dateUtcPipe.transform(this.searchFilters.fromDate,'withCurrentTime') || null,
       toDate: this.dateUtcPipe.transform(this.searchFilters.toDate,'withCurrentTime') || null,
@@ -89,7 +89,7 @@ export class CustomerOrdersComponent {
     this.searchFilters = {
       customerName: '',
       mobileNo: '',
-      orderNo: '',
+      orderNo: null,
       deliveryDate: null,
       fromDate: null,
       toDate: null,

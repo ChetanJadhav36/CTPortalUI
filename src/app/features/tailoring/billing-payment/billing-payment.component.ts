@@ -41,9 +41,7 @@ export class BillingPaymentComponent {
   sourceAccounts: any[] = [];
   cashInHandAccount: any;
 
-  private readonly cashDenominations = [
-  { field: 'notes2000', value: 2000 },
-  { field: 'notes1000', value: 1000 },
+  private readonly cashDenominations = [    
   { field: 'notes500', value: 500 },
   { field: 'notes200', value: 200 },
   { field: 'notes100', value: 100 },
@@ -172,9 +170,7 @@ export class BillingPaymentComponent {
         amount: [null, [Validators.required, Validators.min(0)]],
         paymentType: [PaymentType.Cash],
         sourceAccountId: ['', Validators.required],
-        chequeNumber: [''],
-        notes2000: new FormControl<number | null>(null),
-        notes1000: new FormControl<number | null>(null),
+        chequeNumber: [''],        
         notes500: new FormControl<number | null>(null),
         notes200: new FormControl<number | null>(null),
         notes100: new FormControl<number | null>(null),
@@ -320,9 +316,7 @@ export class BillingPaymentComponent {
     amount: null,
     paymentType: PaymentType.Cash,
     chequeNumber: '',
-    sourceAccountId: '',
-    notes2000: null,
-    notes1000: null,
+    sourceAccountId: '',    
     notes500: null,
     notes200: null,
     notes100: null,
@@ -346,10 +340,8 @@ export class BillingPaymentComponent {
     amount: this.emptyIfZero(payment.amount),
 
     sourceAccountId: payment.sourceAccountId ?? '',
-    chequeNumber: payment.chequeNumber ?? '',
+    chequeNumber: payment.chequeNumber ?? '',   
 
-    notes2000: this.emptyIfZero(payment.notes2000),
-    notes1000: this.emptyIfZero(payment.notes1000),
     notes500: this.emptyIfZero(payment.notes500),
     notes200: this.emptyIfZero(payment.notes200),
     notes100: this.emptyIfZero(payment.notes100),
@@ -559,9 +551,7 @@ export class BillingPaymentComponent {
     return Math.round(amount * 100) !== Math.round(cashTotal * 100);
   }
 
-  private readonly cashNoteControls = [
-    'notes2000',
-    'notes1000',
+  private readonly cashNoteControls = [    
     'notes500',
     'notes200',
     'notes100',
@@ -698,9 +688,7 @@ export class BillingPaymentComponent {
           paymentType: Number(raw.paymentType),
           // Both Cash and Bank use sourceAccountId
           sourceAccountId: Number(raw.sourceAccountId),
-          chequeNumber: raw.chequeNumber || null,
-          notes2000: Number(raw.notes2000) || 0,
-          notes1000: Number(raw.notes1000) || 0,
+          chequeNumber: raw.chequeNumber || null,          
           notes500: Number(raw.notes500) || 0,
           notes200: Number(raw.notes200) || 0,
           notes100: Number(raw.notes100) || 0,

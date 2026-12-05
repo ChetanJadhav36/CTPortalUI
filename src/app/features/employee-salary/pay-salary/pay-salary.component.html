@@ -155,20 +155,7 @@
                     <th>Amount</th>
                   </tr>
                 </thead>
-                <tbody>
-                  <tr>
-                    <td>2000</td>
-                    <td>
-                      <input type="number"
-                            #notes2000
-                            id="notes2000"
-                            name="notes2000"
-                            (keydown.enter)="focusNext(notes500); $event.preventDefault()"
-                            class="form-control form-control-sm"
-                            formControlName="notes2000">
-                    </td>
-                    <td>{{(cashNotesForm.value.notes2000 ?? 0) * 2000}}</td>
-                  </tr>       
+                <tbody>                      
                   <tr>
                     <td>500</td>
                     <td>

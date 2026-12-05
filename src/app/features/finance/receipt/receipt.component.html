@@ -366,7 +366,7 @@
               <div class="col-md-3">
                 <select 
                         #isAmountPaid
-                        (keydown.enter)="focusNext(notes2000); $event.preventDefault()"
+                        (keydown.enter)="focusNext(notes500); $event.preventDefault()"
                         class="form-select form-select-sm"
                         id="isAmountPaid"
                         name="isAmountPaid"
@@ -470,17 +470,7 @@
                 </tr>
               </thead>
 
-              <tbody>
-
-                <tr>
-                  <td>2000</td>
-                  <td><input type="number" 
-                    #notes2000
-                    (keydown.enter)="focusNext(notes500); $event.preventDefault()"
-                    class="form-control form-control-sm" id="notes2000" name="notes2000" formControlName="notes2000"></td>
-                  <td>{{(receiptForm.value.notes2000 ?? 0) * 2000}}</td>
-                </tr>              
-
+              <tbody>         
                 <tr>
                   <td>500</td>
                   <td><input type="number" 

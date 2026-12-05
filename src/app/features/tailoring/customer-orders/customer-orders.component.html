@@ -108,7 +108,7 @@
 
               <button
                 type="button"
-                class="btn btn-warning btn-sm px-4"
+                class="btn btn-success btn-sm px-4"
                 [disabled]="loading"
                 (click)="searchCustomerOrders()">
 
@@ -162,7 +162,7 @@
                   <td>{{ order.orderNo }}</td>
                   <td>{{ order.customerName }}</td>
                   <td>{{ order.mobileNo }}</td>
-                  <td>{{ order.deliveryDate | date:'dd/MM/yyyy' }}</td>
+                  <td class="fw-bold text-success">{{ order.deliveryDate | date:'dd/MM/yyyy' }}</td>
                   <td>{{ order.upperGarmentType }}</td>
                   <td>{{ order.lowerGarmentType }}</td>
                   <td>{{ order.totalQuantity }}</td>

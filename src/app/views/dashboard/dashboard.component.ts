@@ -48,9 +48,7 @@ export class DashboardComponent implements OnInit {
     .subscribe({
       next: (res: any) => {
         this.notesData = res;  
-        this.notesData.totalNotesCount = [
-            res.notes2000,
-            res.notes1000,
+        this.notesData.totalNotesCount = [            
             res.notes500,
             res.notes200,
             res.notes100,

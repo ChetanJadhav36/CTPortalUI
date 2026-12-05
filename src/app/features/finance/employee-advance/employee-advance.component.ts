@@ -85,9 +85,7 @@ cashNotesForm = new FormGroup({
   voucherType: new FormControl(EmployeeAdvanceType.EADV),
   paymentType: new FormControl(PaymentType.Cash),
 
-  // Cash
-  notes2000: new FormControl<number | null>(null),
-  notes1000: new FormControl<number | null>(null),
+  // Cash  
   notes500: new FormControl<number | null>(null),
   notes100: new FormControl<number | null>(null),
   notes200: new FormControl<number | null>(null),
@@ -229,9 +227,7 @@ getEmployeeAdvanceById(id: any) {
         approvedByName: employeeAdvanceData.approvedByName
       });
 
-      this.cashNotesForm.patchValue({
-        notes2000: employeeAdvanceData.notes2000,
-        notes1000: employeeAdvanceData.notes1000,
+      this.cashNotesForm.patchValue({        
         notes500: employeeAdvanceData.notes500,
         notes200: employeeAdvanceData.notes200,
         notes100: employeeAdvanceData.notes100,
@@ -492,9 +488,7 @@ private disableSourceAccount(): void {
 
 getNotesCountTotal(): number {
   const val = this.cashNotesForm.value;
-  return (
-    (val.notes2000 || 0) +
-    (val.notes1000 || 0) +
+  return (    
     (val.notes500 || 0) +
     (val.notes200 || 0) +
     (val.notes100 || 0) +
@@ -508,9 +502,7 @@ getNotesCountTotal(): number {
 
 getNotesTotal(): number {
   const val = this.cashNotesForm.value;
-  return (
-    (val.notes2000 || 0) * 2000 +
-    (val.notes1000 || 0) * 1000 +
+  return (    
     (val.notes500 || 0) * 500 +
     (val.notes200 || 0) * 200 +
     (val.notes100 || 0) * 100 +
@@ -709,8 +701,6 @@ private prepareEmployeeAdvanceData(): any {
     paymentType: Number(employeeAdvanceData.paymentType),
     voucherType: EmployeeAdvanceType.EADV,
 
-    notes2000: cashData.notes2000 ?? 0,
-    notes1000: cashData.notes1000 ?? 0,
     notes500: cashData.notes500 ?? 0,
     notes200: cashData.notes200 ?? 0,
     notes100: cashData.notes100 ?? 0,
